@@ -1,0 +1,3683 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>career.dashboard</title>
+<style>
+  :root{
+    --bg:#0F131B;
+    --bg-raised:#141924;
+    --surface:#1A2130;
+    --surface-2:#20293B;
+    --border:#2B3547;
+    --border-strong:#3B475E;
+    --text:#EDEFF3;
+    --text-dim:#8B93A7;
+    --text-faint:#59627A;
+    --accent:#E8A33D;
+    --accent-dim:#3A2F1C;
+    --success:#4FB286;
+    --success-dim:#1B2E27;
+    --warn:#E8A33D;
+    --danger:#E2694F;
+    --danger-dim:#2E211D;
+    --info:#6C9BD1;
+    --purple:#9B7EDE;
+    --pink:#E27DA8;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  body.theme-light{
+    --bg:#F5F7FA;
+    --bg-raised:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-2:#EEF2F7;
+    --border:#D9E0EA;
+    --border-strong:#BBC7D8;
+    --text:#1C2636;
+    --text-dim:#5D687A;
+    --text-faint:#8490A3;
+    --accent:#B86621;
+    --accent-dim:#F7E3CE;
+    --success:#24785A;
+    --success-dim:#DCEFE8;
+    --warn:#B86621;
+    --danger:#B74D39;
+    --danger-dim:#F3DDD8;
+    --info:#316EA8;
+    --purple:#7457B8;
+    --pink:#B8527C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  ::selection{ background:var(--accent-dim); color:var(--accent); }
+  button{ font-family:inherit; cursor:pointer; }
+  input,select,textarea{ font-family:inherit; }
+ 
+  /* ---------- Topbar ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:20px;
+    padding:14px 22px;
+    background:var(--bg-raised);
+    border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:20;
+  }
+  .brand{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:14px; color:var(--text); white-space:nowrap;}
+  .brand .dim{ color:var(--text-faint); }
+  .brand .dot{ width:8px; height:8px; border-radius:50%; background:var(--success); box-shadow:0 0 8px var(--success); flex:none; }
+  .tabs{ display:flex; gap:4px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:thin; }
+  .tab{
+    background:transparent; border:1px solid transparent; color:var(--text-dim);
+    padding:7px 13px; border-radius:var(--radius-sm); font-size:13px; font-weight:600;
+    white-space:nowrap; transition:all .15s ease; flex:none;
+  }
+  .tab:hover{ color:var(--text); background:var(--surface); }
+  .tab.active{ color:var(--bg); background:var(--accent); }
+  .saved-indicator{ font-family:var(--mono); font-size:11px; color:var(--text-faint); white-space:nowrap; cursor:pointer; padding:4px 8px; border-radius:6px; flex:none; }
+  .saved-indicator:hover{ background:var(--surface); color:var(--text-dim); }
+  .saved-indicator.saving{ color:var(--accent); }
+  .saved-indicator.save-error{ color:var(--danger); background:var(--danger-dim); font-weight:700; }
+ 
+  main{ max-width:1180px; margin:0 auto; padding:28px 22px 60px; }
+  .page{ display:none; }
+  .page.active{ display:block; animation:fadeIn .25s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+ 
+  /* ---------- Hero ---------- */
+  .hero{
+    display:grid; grid-template-columns:200px 1fr; gap:32px;
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:var(--radius);
+    padding:28px; margin-bottom:36px;
+  }
+  .ring-wrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;}
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-bg{ fill:none; stroke:var(--border); stroke-width:10; }
+  .ring-fg{ fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1); }
+  .ring-center{ font-family:var(--mono); }
+  .ring-value{ font-size:30px; font-weight:700; fill:var(--text); }
+  .ring-label{ font-size:12px; color:var(--text-dim); text-align:center; text-transform:uppercase; letter-spacing:.06em; }
+ 
+  .hero-right{ display:flex; flex-direction:column; gap:20px; justify-content:center; }
+  .stat-row{ display:flex; align-items:baseline; gap:14px; }
+  .stat-label{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); font-weight:700; width:170px; flex:none; }
+  .stat-value{ font-family:var(--mono); font-size:22px; font-weight:700; color:var(--accent); }
+  .bar-track{ flex:1; height:8px; border-radius:5px; background:var(--surface-2); overflow:hidden; }
+  .bar-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--accent), #F4C468); border-radius:5px; transition:width 1s cubic-bezier(.4,0,.2,1); }
+ 
+  .editables{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:4px; }
+  .field label{ display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-faint); font-weight:700; margin-bottom:5px; }
+  .field input{
+    width:100%; background:var(--surface); border:1px solid var(--border); color:var(--text);
+    border-radius:var(--radius-sm); padding:8px 10px; font-size:13px; transition:border-color .15s;
+  }
+  .field input:focus{ outline:none; border-color:var(--accent); }
+ 
+  /* ---------- Sections ---------- */
+  .section-title{
+    font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim);
+    font-weight:700; margin:0 0 14px; padding-left:2px; display:flex; align-items:center; gap:10px;
+  }
+  .section-title::after{ content:""; flex:1; height:1px; background:var(--border); }
+ 
+  /* ---------- Module grid ---------- */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-bottom:40px; }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; display:flex; flex-direction:column; gap:10px; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .card.live{ border-color:var(--border-strong); cursor:pointer; }
+  .card.live:hover{ transform:translateY(-3px); border-color:var(--accent); box-shadow:0 10px 24px -12px rgba(232,163,61,.35); }
+  .card.locked{ opacity:.6; }
+  .card-top{ display:flex; align-items:center; gap:10px; }
+  .code-chip{
+    font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.03em;
+    padding:3px 7px; border-radius:6px; background:var(--surface-2); color:var(--text-dim); flex:none;
+  }
+  .card.live .code-chip{ background:var(--accent-dim); color:var(--accent); }
+  .card-name{ font-size:13.5px; font-weight:600; color:var(--text); }
+  .card-status{ margin-left:auto; font-size:10px; font-family:var(--mono); flex:none; }
+  .status-live{ color:var(--success); }
+  .status-locked{ color:var(--text-faint); }
+  .card-pct{ font-family:var(--mono); font-size:26px; font-weight:700; }
+  .pct-good{ color:var(--success); } .pct-warn{ color:var(--warn); } .pct-bad{ color:var(--danger); } .pct-flat{ color:var(--text-faint); }
+  .card-bar{ height:6px; border-radius:4px; background:var(--surface-2); overflow:hidden; }
+  .card-bar-fill{ height:100%; width:0%; border-radius:4px; transition:width 1s cubic-bezier(.4,0,.2,1); }
+  .card-meta{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-dim); font-family:var(--mono); }
+  .card-lock-msg{ font-size:11.5px; color:var(--text-faint); font-style:italic; }
+  .card-lock-tag{ font-size:10.5px; color:var(--accent); font-weight:700; }
+ 
+  /* ---------- Pipeline ---------- */
+  .pipeline{ display:flex; overflow-x:auto; padding:6px 2px 14px; margin-bottom:8px; }
+  .stage{ display:flex; align-items:center; flex:none; }
+  .stage-node{ display:flex; flex-direction:column; align-items:center; width:132px; text-align:center; gap:8px; }
+  .stage-dot{
+    width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:12px; font-weight:700; border:2px solid var(--border-strong); color:var(--text-faint); background:var(--bg-raised);
+    flex:none;
+  }
+  .stage-node.done .stage-dot{ background:var(--success); border-color:var(--success); color:var(--bg); }
+  .stage-node.next .stage-dot{ background:var(--accent-dim); border-color:var(--accent); color:var(--accent); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(232,163,61,.45);} 50%{ box-shadow:0 0 0 6px rgba(232,163,61,0);} }
+  .stage-label{ font-size:11px; color:var(--text-dim); line-height:1.35; }
+  .stage-node.done .stage-label{ color:var(--text); }
+  .stage-node.next .stage-label{ color:var(--accent); font-weight:600; }
+  .stage-connector{ width:34px; height:2px; background:var(--border-strong); flex:none; margin-bottom:26px; }
+  .stage-node.done + .stage-connector{ background:var(--success); }
+ 
+  /* ---------- Data pages (DSA + modules) ---------- */
+  .page-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:8px;}
+  .page-head h2{ font-size:19px; margin:0; }
+  .page-head .hint{ font-size:12px; color:var(--text-faint); font-family:var(--mono); }
+  .table-wrap{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:auto; }
+  table{ border-collapse:collapse; width:100%; font-size:12.5px; }
+  thead th{
+    position:sticky; top:0; background:var(--surface-2); color:var(--text-dim); text-transform:uppercase;
+    font-size:10px; letter-spacing:.05em; padding:10px 8px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; z-index:2;
+  }
+  tbody td{ padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tbody tr:hover{ background:var(--surface-2); }
+  td.topic-cell{ position:sticky; left:0; background:var(--surface); font-weight:600; z-index:1; white-space:nowrap; }
+  tbody tr:hover td.topic-cell{ background:var(--surface-2); }
+  input[type=checkbox]{ width:16px; height:16px; accent-color:var(--success); cursor:pointer; }
+  td select, td input[type=text], td input[type=number], td input[type=date]{
+    background:var(--bg-raised); border:1px solid var(--border); color:var(--text); border-radius:6px;
+    padding:4px 6px; font-size:12px; width:100%; min-width:85px;
+  }
+  td input[type=number]{ width:64px; }
+  td select:focus, td input:focus{ outline:none; border-color:var(--accent); }
+  .diff-Easy, .imp-High{ color:var(--success); font-weight:700; }
+  .diff-Medium, .imp-Medium{ color:var(--warn); font-weight:700; }
+  .diff-Hard, .imp-Low{ color:var(--danger); font-weight:700; }
+  .notes-input{ min-width:190px; }
+ 
+  .footer-note{ margin-top:34px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .footer-note p{ font-size:11.5px; color:var(--text-faint); margin:0; max-width:640px; line-height:1.5; }
+  .reset-btn{
+    background:transparent; border:1px solid var(--border-strong); color:var(--text-dim); border-radius:var(--radius-sm);
+    padding:7px 12px; font-size:11.5px; transition:all .15s;
+  }
+  .reset-btn:hover{ border-color:var(--danger); color:var(--danger); }
+ 
+  .loading-screen{ display:flex; align-items:center; justify-content:center; height:70vh; color:var(--text-faint); font-family:var(--mono); font-size:13px; }
+ 
+  .stats-strip{ display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:12px; margin-bottom:22px; }
+  .stat-tile{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; text-align:center; }
+  .stat-tile .n{ font-family:var(--mono); font-size:19px; font-weight:700; color:var(--accent); }
+  .stat-tile .l{ font-size:9px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); margin-top:4px; }
+ 
+  .chart-wrap{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:22px; }
+  .chart-title{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin-bottom:14px; font-weight:700;}
+  .bars{ display:flex; align-items:flex-end; gap:10px; height:100px; }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+  .bar-col .bv{ width:100%; max-width:28px; background:linear-gradient(180deg,#F4C468,var(--accent)); border-radius:4px 4px 0 0; transition:height .8s cubic-bezier(.4,0,.2,1); min-height:2px; }
+  .bar-col .bl{ font-size:9px; color:var(--text-faint); font-family:var(--mono); }
+ 
+  .add-row-btn{ background:var(--accent-dim); color:var(--accent); border:1px dashed var(--accent); border-radius:var(--radius-sm); padding:8px 14px; font-size:12px; font-weight:700; margin-bottom:12px; transition:all .15s; }
+  .add-row-btn:hover{ background:var(--accent); color:var(--bg); }
+  .del-btn{ background:transparent; border:none; color:var(--text-faint); font-size:14px; padding:3px 7px; border-radius:5px; line-height:1; }
+  .del-btn:hover{ color:var(--danger); background:var(--danger-dim); }
+ 
+  .subtabs{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .subtab{
+    background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+    padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; transition:all .15s;
+  }
+  .subtab:hover{ color:var(--text); border-color:var(--border-strong); }
+  .subtab.active{ background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  .subtab .pct{ font-family:var(--mono); margin-left:6px; opacity:.75; }
+ 
+  .cal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .cal-nav{ background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:var(--radius-sm); width:30px; height:30px; }
+  .cal-nav:hover{ border-color:var(--accent); color:var(--accent); }
+  .cal-title{ font-family:var(--mono); font-weight:700; font-size:13px; color:var(--text); }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-dow{ text-align:center; font-size:9.5px; color:var(--text-faint); text-transform:uppercase; padding-bottom:4px; }
+  .cal-cell{ aspect-ratio:1; border:1px solid var(--border); border-radius:8px; padding:5px; display:flex; flex-direction:column; justify-content:space-between; background:var(--bg-raised); }
+  .cal-cell.empty{ border:none; background:transparent; }
+  .cal-cell.today{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .cal-daynum{ font-family:var(--mono); font-size:11px; color:var(--text-dim); }
+  .cal-dots{ display:flex; flex-wrap:wrap; gap:3px; }
+  .cal-dot{ width:6px; height:6px; border-radius:50%; flex:none; }
+  .cal-legend{ display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; }
+  .legend-item{ display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--text-dim); }
+  .legend-dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+ 
+  .revision-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:40px; }
+  .revision-row{ display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; flex-wrap:wrap; }
+  .rev-topic{ font-weight:600; font-size:13px; flex:1; min-width:120px; }
+  .rev-day{ font-family:var(--mono); font-size:11px; color:var(--accent); }
+  .rev-check{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-dim); cursor:pointer; }
+  .empty-note{ font-size:12.5px; color:var(--text-faint); font-style:italic; padding:14px; background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius-sm); margin-bottom:40px; }
+ 
+  .chart-row{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
+  .chart-row .chart-wrap{ flex:1; min-width:260px; margin-bottom:0; }
+  .pie-wrap{ display:flex; justify-content:center; }
+  .pie-legend{ display:flex; gap:14px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+  .tag-list{ display:flex; flex-wrap:wrap; gap:8px; min-height:24px; }
+  .tag{ background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:4px 11px; font-size:11px; color:var(--text-dim); }
+  .tag.weak{ color:var(--danger); border-color:var(--danger-dim); }
+  .tag.strong{ color:var(--success); border-color:var(--success-dim); }
+  .suggestions-list{ margin:0; padding-left:20px; font-size:12.5px; color:var(--text-dim); line-height:1.9; }
+ 
+  .badge-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; }
+  .badge-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 14px;
+    text-align:center; display:flex; flex-direction:column; align-items:center; gap:7px;
+    opacity:.45; filter:grayscale(1); transition:all .25s ease;
+  }
+  .badge-card.unlocked{ opacity:1; filter:none; border-color:var(--accent); box-shadow:0 8px 20px -12px rgba(232,163,61,.5); }
+  .badge-icon{ font-size:30px; line-height:1; }
+  .badge-name{ font-weight:700; font-size:12.5px; }
+  .badge-desc{ font-size:10px; color:var(--text-faint); line-height:1.4; }
+  .badge-status{ font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+  .badge-card.unlocked .badge-status{ color:var(--success); }
+  .badge-card:not(.unlocked) .badge-status{ color:var(--text-faint); }
+ 
+  .readiness-status{ font-family:var(--mono); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+ 
+  .conf-High{ color:var(--success); font-weight:700; }
+  .conf-Medium{ color:var(--warn); font-weight:700; }
+  .conf-Low{ color:var(--danger); font-weight:700; }
+  .prio-High{ color:var(--danger); font-weight:700; }
+  .prio-Medium{ color:var(--warn); font-weight:700; }
+  .prio-Low{ color:var(--text-faint); }
+ 
+  .snapshot-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:36px; }
+  .snapshot-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .snapshot-title{ font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); font-weight:700; margin-bottom:10px; }
+  .snapshot-item{ font-size:12px; color:var(--text); padding:5px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:8px; }
+  .snapshot-item:last-child{ border-bottom:none; }
+  .snapshot-item .tag{ font-size:9.5px; padding:2px 7px; flex:none; }
+  .trend-up{ color:var(--success); } .trend-down{ color:var(--danger); } .trend-flat{ color:var(--text-faint); }
+ 
+  .command-layout{ display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; margin-bottom:18px; align-items:stretch; }
+  .command-hero{ margin-bottom:0; min-height:260px; }
+  .quick-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .quick-btn,.panel-link{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text-dim);
+    border-radius:var(--radius-sm); padding:8px 12px; font-size:12px; font-weight:700; transition:all .15s;
+  }
+  .quick-btn:hover,.panel-link:hover{ border-color:var(--accent); color:var(--accent); transform:translateY(-1px); }
+  .quick-btn.primary{ background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  .theme-toggle{
+    background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+    border-radius:var(--radius-sm); padding:6px 10px; font-size:11px; font-weight:800; white-space:nowrap; flex:none;
+  }
+  .theme-toggle:hover{ color:var(--accent); border-color:var(--accent); }
+  .today-panel,.dashboard-panel,.track-card,.module-group{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px;
+  }
+  .today-panel{ display:flex; flex-direction:column; min-height:260px; }
+  .panel-kicker{ font-family:var(--mono); font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+  .today-panel h2,.dashboard-panel h2{ margin:4px 0 12px; font-size:18px; }
+  .focus-list,.milestone-list,.weak-area-list{ display:flex; flex-direction:column; gap:10px; }
+  .focus-item,.milestone-item,.weak-area-item{
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:11px 12px; display:flex; gap:10px; align-items:flex-start; text-align:left; width:100%; color:inherit;
+  }
+  .focus-item:hover,.milestone-item:hover,.weak-area-item:hover{ border-color:var(--accent); }
+  .focus-dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); margin-top:5px; flex:none; }
+  .focus-main,.milestone-main,.weak-main{ min-width:0; flex:1; }
+  .focus-title,.milestone-title,.weak-title{ display:block; font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:3px; }
+  .focus-meta,.milestone-meta,.weak-meta{ display:block; font-size:11px; color:var(--text-faint); line-height:1.45; }
+  .track-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:22px; }
+  .track-card{ position:relative; overflow:hidden; min-height:140px; cursor:pointer; transition:transform .15s, border-color .15s, box-shadow .15s; text-align:left; color:inherit; }
+  .track-card:hover{ transform:translateY(-2px); border-color:var(--accent); box-shadow:0 12px 24px -18px rgba(232,163,61,.55); }
+  .track-top{ display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:12px; }
+  .track-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-faint); font-weight:800; }
+  .track-value{ font-family:var(--mono); font-size:28px; font-weight:800; color:var(--text); }
+  .track-sub{ font-size:11.5px; color:var(--text-dim); line-height:1.45; margin-top:7px; }
+  .track-card::after{ content:""; position:absolute; right:-42px; top:-42px; width:108px; height:108px; border-radius:50%; background:rgba(232,163,61,.08); }
+  .track-card.web::after{ background:rgba(108,155,209,.1); }
+  .track-card.project::after{ background:rgba(79,178,134,.1); }
+  .track-card.career::after{ background:rgba(155,126,222,.1); }
+  .mini-progress{ height:7px; border-radius:999px; background:var(--bg-raised); overflow:hidden; margin-top:14px; }
+  .mini-progress span{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--success)); }
+  .dashboard-lanes{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:28px; }
+  .backup-reminder{
+    background:var(--accent-dim); border:1px solid rgba(232,163,61,.35); color:var(--accent);
+    border-radius:var(--radius); padding:12px 14px; margin-bottom:28px;
+    display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12.5px; font-weight:700;
+  }
+  .backup-reminder.safe{ background:var(--success-dim); border-color:rgba(79,178,134,.35); color:var(--success); }
+  .backup-reminder .backup-copy{ color:inherit; line-height:1.45; }
+  .panel-head{ display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:4px; }
+  .panel-head h2{ margin:0; }
+  .panel-link{ padding:6px 10px; font-size:11px; }
+  .module-sections{ display:flex; flex-direction:column; gap:18px; margin-bottom:40px; }
+  .module-group-title{
+    margin:0 0 12px; font-size:11px; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:.08em; display:flex; align-items:center; gap:10px; font-weight:800;
+  }
+  .module-group-title::after{ content:""; height:1px; background:var(--border); flex:1; }
+  .module-group-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .log-command{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; margin-bottom:16px; display:flex; justify-content:space-between; gap:16px; align-items:center;
+  }
+  .log-command h3{ margin:3px 0 5px; font-size:16px; }
+  .log-command p{ margin:0; color:var(--text-faint); font-size:12.5px; line-height:1.5; max-width:620px; }
+  .review-hero{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px; margin-bottom:18px; display:flex; justify-content:space-between; gap:16px; align-items:center;
+  }
+  .review-hero h3{ margin:3px 0 6px; font-size:18px; }
+  .review-hero p{ margin:0; color:var(--text-faint); font-size:12.5px; line-height:1.5; }
+  .review-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+  .filter-bar{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .filter-bar input,.filter-bar select{
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    border-radius:var(--radius-sm); padding:8px 10px; font-size:12px; min-width:180px;
+  }
+  .filter-bar input{ flex:1; min-width:240px; }
+  .filter-bar input:focus,.filter-bar select:focus{ outline:none; border-color:var(--accent); }
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(6,8,12,.68); display:flex; align-items:center; justify-content:center;
+    padding:20px; z-index:100;
+  }
+  .modal-backdrop[hidden]{ display:none; }
+  .modal{
+    width:min(680px,100%); max-height:88vh; overflow:auto; background:var(--bg-raised);
+    border:1px solid var(--border-strong); border-radius:var(--radius); padding:18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.42);
+  }
+  .modal-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:16px; }
+  .modal-head h2{ margin:4px 0 0; font-size:18px; }
+  .import-summary{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+  .import-summary .stat-tile{ text-align:left; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+  .tab-label{
+    color:var(--text-faint); font-size:9px; text-transform:uppercase; letter-spacing:.08em;
+    font-weight:800; align-self:center; padding:0 6px 0 10px; white-space:nowrap;
+  }
+ 
+  .tab.group-end{ margin-right:10px; padding-right:13px; border-right:1px solid var(--border); }
+ 
+  @media (max-width:980px){
+    .command-layout,.dashboard-lanes{ grid-template-columns:1fr; }
+    .track-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:720px){
+    main{ padding:18px 14px 44px; }
+    .topbar{ gap:10px; padding:12px 14px; }
+    .brand{ font-size:12px; }
+    .theme-toggle{ padding:6px 8px; }
+    .hero{ grid-template-columns:1fr; }
+    .editables{ grid-template-columns:1fr; }
+    .stat-label{ width:130px; }
+    .track-grid,.snapshot-grid{ grid-template-columns:1fr; }
+    .module-group{ padding:12px; }
+    .module-group-grid{ grid-template-columns:1fr; }
+    .tab-label{ display:none; }
+    .quick-actions{ display:grid; grid-template-columns:1fr 1fr; }
+    .quick-btn{ width:100%; }
+    .log-command{ align-items:stretch; flex-direction:column; }
+    .backup-reminder{ flex-direction:column; align-items:stretch; }
+    .review-hero{ flex-direction:column; align-items:stretch; }
+    .review-grid{ grid-template-columns:1fr; }
+    .filter-bar,.filter-bar input,.filter-bar select{ width:100%; min-width:0; }
+    .import-summary{ grid-template-columns:1fr; }
+    .table-wrap{ border:none; background:transparent; overflow:visible; }
+    table,thead,tbody,tr,td{ display:block; width:100%; }
+    thead{ display:none; }
+    tbody tr{
+      background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+      margin-bottom:12px; padding:8px 10px;
+    }
+    tbody td{ border-bottom:1px solid var(--border); padding:9px 0; display:grid; grid-template-columns:112px minmax(0,1fr); gap:10px; align-items:center; }
+    tbody td:last-child{ border-bottom:none; }
+    tbody td::before{ content:attr(data-label); color:var(--text-faint); font-size:10px; text-transform:uppercase; letter-spacing:.05em; font-weight:800; }
+    td.topic-cell{ position:static; background:transparent; white-space:normal; }
+    tbody tr:hover td.topic-cell{ background:transparent; }
+    td select,td input[type=text],td input[type=number],td input[type=date],.notes-input{ min-width:0; width:100%; }
+  }
+</style>
+</head>
+<body>
+ 
+<div id="loading" class="loading-screen">loading career.dashboard …</div>
+ 
+<div id="app" style="display:none;">
+  <div id="loadErrorBanner" style="display:none; background:var(--danger-dim); color:var(--danger); font-size:12px; padding:8px 20px; text-align:center; font-weight:600;"></div>
+  <div class="topbar">
+    <div class="brand" id="brandHome" style="cursor:pointer" title="Back to Dashboard"><span class="dot"></span>career<span class="dim">.</span>dashboard</div>
+    <nav class="tabs" id="tabs"></nav>
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">Dark</button>
+    <div class="saved-indicator" id="savedIndicator" title="Click to save now">saved</div>
+  </div>
+ 
+  <main>
+    <section id="page-dashboard" class="page active">
+      <div class="command-layout">
+        <div class="hero command-hero">
+          <div class="ring-wrap">
+            <svg width="160" height="160" viewBox="0 0 160 160">
+              <circle class="ring-bg" cx="80" cy="80" r="68"></circle>
+              <circle class="ring-fg" id="readinessRing" cx="80" cy="80" r="68" stroke-dasharray="427.3" stroke-dashoffset="427.3"></circle>
+              <text x="80" y="80" text-anchor="middle" class="ring-center" transform="rotate(90 80 80)">
+                <tspan id="readinessValue" class="ring-value" x="80" dy="-4">0%</tspan>
+              </text>
+            </svg>
+            <div class="ring-label">Placement Readiness</div>
+            <div class="readiness-status" id="readinessStatus">Early Stage</div>
+          </div>
+   
+          <div class="hero-right">
+            <div class="stat-row">
+              <span class="stat-label">Overall Completion</span>
+              <span class="stat-value" id="overallValue">0%</span>
+              <div class="bar-track"><div class="bar-fill" id="overallBar"></div></div>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">Study Streak</span>
+              <span class="stat-value" id="streakValue">0 days</span>
+            </div>
+            <div class="editables">
+              <div class="field"><label for="fieldPhase">Current Phase</label><input id="fieldPhase" type="text" /></div>
+              <div class="field"><label for="fieldSemester">Current Semester</label><input id="fieldSemester" type="text" /></div>
+              <div class="field"><label for="fieldFocus">Current Focus</label><input id="fieldFocus" type="text" /></div>
+            </div>
+            <div class="quick-actions">
+              <button class="quick-btn primary" data-quick-action="add-dsa-log">Log DSA</button>
+              <button class="quick-btn" data-quick-action="add-web-log">Log Web Dev</button>
+              <button class="quick-btn" data-quick-action="add-problem">Add Problem</button>
+              <button class="quick-btn" data-quick-action="add-project">Add Project</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="today-panel">
+          <div class="panel-kicker">Today</div>
+          <h2>Focus Queue</h2>
+          <div class="focus-list" id="todayFocusList"></div>
+        </aside>
+      </div>
+
+      <div class="track-grid" id="trackCards"></div>
+
+      <div class="dashboard-lanes">
+        <section class="dashboard-panel">
+          <div class="panel-head">
+            <h2>Next Milestones</h2>
+            <button class="panel-link" data-quick-tab="analytics">View Analytics</button>
+          </div>
+          <div class="milestone-list" id="milestoneList"></div>
+        </section>
+        <section class="dashboard-panel">
+          <div class="panel-head">
+            <h2>Weak Areas</h2>
+            <button class="panel-link" data-quick-tab="calendar">Open Calendar</button>
+          </div>
+          <div class="weak-area-list" id="weakAreaList"></div>
+        </section>
+      </div>
+
+      <section class="backup-reminder" id="backupReminder"></section>
+ 
+      <h2 class="section-title">Modules</h2>
+      <div class="module-sections" id="categoryGrid"></div>
+ 
+      <h2 class="section-title">Today's Snapshot</h2>
+      <div class="snapshot-grid" id="snapshotGrid"></div>
+ 
+      <h2 class="section-title">Due for Revision</h2>
+      <div class="revision-list" id="revisionList"></div>
+ 
+      <h2 class="section-title">Build Pipeline</h2>
+      <div class="pipeline" id="pipeline"></div>
+ 
+      <div class="footer-note">
+        <p>Your data is saved automatically to this dashboard and will still be here next time you open it. Nothing is uploaded anywhere else. If autosave ever misbehaves, export a backup below and you can restore it any time.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="reset-btn" id="exportBtn">⬇ Export backup</button>
+          <button class="reset-btn" id="importBtn">⬆ Import backup</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none"/>
+          <button class="reset-btn" id="resetBtn">Reset all progress</button>
+        </div>
+      </div>
+    </section>
+ 
+    <section id="page-dsa" class="page">
+      <div class="page-head">
+        <h2>DSA — Data Structures &amp; Algorithms</h2>
+        <span class="hint" id="dsaSummary">0 / 28 complete</span>
+      </div>
+      <div class="filter-bar">
+        <input id="dsaSearch" type="search" placeholder="Search DSA topics" />
+        <select id="dsaConfidenceFilter"><option value="">All confidence</option><option>Low</option><option>Medium</option><option>High</option></select>
+        <select id="dsaDifficultyFilter"><option value="">All difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+      </div>
+      <button class="add-row-btn" id="addDsaTopicBtn">+ Add Topic</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th><th>Done</th><th>Lecture #</th><th>Date Learned</th><th>Confidence</th><th>Practice Qs</th>
+              <th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th><th>Difficulty</th><th>Importance</th><th>Notes</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="dsaBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-problems" class="page">
+      <div class="page-head">
+        <h2>Coding Problem Tracker</h2>
+        <span class="hint" id="problemsSummary">0 problems logged</span>
+      </div>
+      <div class="stats-strip" id="problemsStats"></div>
+      <div class="chart-wrap">
+        <div class="chart-title">Problems solved — last 8 weeks</div>
+        <div class="bars" id="weeklyChart"></div>
+      </div>
+      <div class="filter-bar">
+        <input id="problemsSearch" type="search" placeholder="Search problems, topics, platforms" />
+        <select id="problemsDifficultyFilter"><option value="">All difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+        <select id="problemsSolvedFilter"><option value="">All status</option><option value="solved">Solved</option><option value="unsolved">Unsolved</option></select>
+      </div>
+      <button class="add-row-btn" id="addProblemBtn">+ Add Problem</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Platform</th><th>Problem</th><th>Difficulty</th><th>Topic</th><th>Time (min)</th>
+              <th>Solved</th><th>Hint</th><th>Optimal</th><th>Revise</th><th>★</th><th>Link</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="problemsBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-dailylog" class="page">
+      <div class="page-head">
+        <h2>Daily DSA Log</h2>
+        <span class="hint" id="dailyLogSummary">0 entries</span>
+      </div>
+      <div class="log-command">
+        <div>
+          <div class="panel-kicker">Quick Capture</div>
+          <h3>Record today’s DSA session while it is still fresh.</h3>
+          <p>Track lecture, topic, confidence, mistakes, and next target separately from Web Dev.</p>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-btn primary" data-quick-action="add-dsa-log">Add Today Row</button>
+          <button class="quick-btn" data-quick-action="add-problem">Add Problem</button>
+          <button class="quick-btn" data-quick-tab="dsa">Open DSA Topics</button>
+        </div>
+      </div>
+      <div class="stats-strip" id="dailyLogStats"></div>
+      <button class="add-row-btn" id="addDailyBtn">+ Add Day</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Lecture</th><th>Topic</th><th>Hours</th><th>Problems</th><th>Platform</th>
+              <th>Confidence</th><th>Mistakes</th><th>Learning</th><th>Next Target</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="dailyLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="page-webdevdailylog" class="page">
+      <div class="page-head">
+        <h2>Daily Web Dev Log</h2>
+        <span class="hint" id="webDevDailyLogSummary">0 entries</span>
+      </div>
+      <div class="log-command">
+        <div>
+          <div class="panel-kicker">Quick Capture</div>
+          <h3>Record today’s Web Dev build session without mixing it into DSA.</h3>
+          <p>Track module work, project progress, confidence, mistakes, and your next implementation target.</p>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-btn primary" data-quick-action="add-web-log">Add Today Row</button>
+          <button class="quick-btn" data-quick-action="add-project">Add Project</button>
+          <button class="quick-btn" data-quick-tab="analytics">View Web Analytics</button>
+        </div>
+      </div>
+      <div class="stats-strip" id="webDevDailyLogStats"></div>
+      <button class="add-row-btn" id="addWebDevDailyBtn">+ Add Day</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Lecture</th><th>Topic</th><th>Hours</th><th>Project</th>
+              <th>Confidence</th><th>Mistakes</th><th>Learning</th><th>Next Target</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="webDevDailyLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <datalist id="topicOptions"></datalist>
+    <datalist id="webDevTopicOptions"></datalist>
+    <datalist id="platformOptions"></datalist>
+ 
+    <section id="page-projects" class="page">
+      <div class="page-head">
+        <h2>Projects Dashboard</h2>
+        <span class="hint" id="projectsSummary">0 projects</span>
+      </div>
+      <div class="stats-strip" id="projectsStats"></div>
+      <div class="filter-bar">
+        <input id="projectsSearch" type="search" placeholder="Search projects, tech, learning" />
+        <select id="projectsStatusFilter"><option value="">All status</option><option>Planned</option><option>In Progress</option><option>Completed</option></select>
+        <select id="projectsPriorityFilter"><option value="">All priority</option><option>Low</option><option>Medium</option><option>High</option></select>
+      </div>
+      <button class="add-row-btn" id="addProjectBtn">+ Add Project</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Category</th><th>Difficulty</th><th>Status</th><th>GitHub Link</th><th>Live Link</th>
+              <th>Technologies</th><th>Start Date</th><th>Completion Date</th><th>Time (hrs)</th><th>Learning</th>
+              <th>Improvements</th><th>Priority</th><th>Rating</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="projectsBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-github" class="page">
+      <div class="page-head">
+        <h2>GitHub Dashboard</h2>
+        <span class="hint" id="githubSummary">0 repos</span>
+      </div>
+      <div class="stats-strip" id="githubStats"></div>
+      <button class="add-row-btn" id="addRepoBtn">+ Add Repository</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Repository</th><th>Language</th><th>Stars</th><th>Commits</th><th>Issues</th><th>Status</th>
+              <th>Last Updated</th><th>README</th><th>Live Demo</th><th>Contribution</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="githubBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-resume" class="page">
+      <div class="page-head">
+        <h2>Resume Tracker</h2>
+        <span class="hint" id="resumeSummary">0 versions</span>
+      </div>
+      <div class="stats-strip" id="resumeStats"></div>
+      <button class="add-row-btn" id="addResumeBtn">+ Add Version</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th><th>Last Updated</th><th>Projects Added</th><th>Skills Added</th>
+              <th>Certifications Added</th><th>Review Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="resumeBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-portfolio" class="page">
+      <div class="page-head">
+        <h2>Portfolio Checklist</h2>
+        <span class="hint" id="portfolioSummary">0 / 15 complete</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Completed</th><th>Notes</th></tr></thead>
+          <tbody id="portfolioBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-interview" class="page">
+      <div class="page-head">
+        <h2>Interview Preparation</h2>
+        <span class="hint" id="interviewSummary">0 / 12 complete</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Completed</th><th>Notes</th></tr></thead>
+          <tbody id="interviewBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-soft" class="page">
+      <div class="page-head">
+        <h2>Soft Skills</h2>
+        <span class="hint" id="softSummary">0 / 10 complete</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Completed</th><th>Notes</th></tr></thead>
+          <tbody id="softBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-placement" class="page">
+      <div class="page-head">
+        <h2>Placement Preparation</h2>
+        <span class="hint" id="placementSummary">0 / 10 complete</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Completed</th><th>Notes</th></tr></thead>
+          <tbody id="placementBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-corecs" class="page">
+      <div class="page-head">
+        <h2>Core CS Subjects</h2>
+        <span class="hint" id="corecsSummary">0% avg</span>
+      </div>
+      <div class="subtabs" id="corecsSubtabs"></div>
+      <button class="add-row-btn" id="addCorecsTopicBtn">+ Add Topic</button>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Topic</th><th>Completed</th><th>Practice</th><th>Revision</th><th>Confidence</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="corecsBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-notes" class="page">
+      <div class="page-head">
+        <h2>Notes Index</h2>
+        <span class="hint" id="notesSummary">0 entries</span>
+      </div>
+      <button class="add-row-btn" id="addNoteBtn">+ Add Note</button>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Notebook</th><th>Topic</th><th>Location</th><th>Last Updated</th><th>Revision</th><th></th></tr></thead>
+          <tbody id="notesBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-calendar" class="page">
+      <div class="page-head">
+        <h2>Calendar &amp; Streaks</h2>
+        <span class="hint" id="calendarHint">study days are pulled from Daily Logs + Problems dates</span>
+      </div>
+      <div class="stats-strip" id="streakStats"></div>
+      <div class="chart-wrap">
+        <div class="cal-header">
+          <button class="cal-nav" id="calPrev">←</button>
+          <div class="cal-title" id="calTitle">Month Year</div>
+          <button class="cal-nav" id="calNext">→</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend" id="calLegend"></div>
+      </div>
+      <button class="add-row-btn" id="addEventBtn">+ Add Event</button>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Label</th><th></th></tr></thead>
+          <tbody id="eventsBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <!-- Web Dev module pages are injected here by JS -->
+ 
+    <section id="page-internships" class="page">
+      <div class="page-head">
+        <h2>Internship Tracker</h2>
+        <span class="hint" id="internshipsSummary">0 applications</span>
+      </div>
+      <div class="stats-strip" id="internshipsStats"></div>
+      <button class="add-row-btn" id="addInternshipBtn">+ Add Application</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th><th>Role</th><th>Applied</th><th>Status</th><th>Resume Sent</th><th>OA</th>
+              <th>Interview</th><th>Result</th><th>Notes</th><th>Follow-up</th><th>Priority</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="internshipsBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-certifications" class="page">
+      <div class="page-head">
+        <h2>Certifications</h2>
+        <span class="hint" id="certsSummary">0 certifications</span>
+      </div>
+      <div class="stats-strip" id="certsStats"></div>
+      <button class="add-row-btn" id="addCertBtn">+ Add Certification</button>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Certificate</th><th>Platform</th><th>Date</th><th>Credential Link</th><th>Added to LinkedIn</th><th>Added to Resume</th><th></th></tr>
+          </thead>
+          <tbody id="certsBody"></tbody>
+        </table>
+      </div>
+    </section>
+ 
+    <section id="page-analytics" class="page">
+      <div class="page-head">
+        <h2>Analytics</h2>
+        <span class="hint">DSA and Web Dev insights stay separated</span>
+      </div>
+ 
+      <h3 class="section-title" style="margin-top:0">DSA Analytics</h3>
+      <div class="stats-strip" id="dsaWeeklyStats"></div>
+      <div class="chart-row">
+        <div class="chart-wrap">
+          <div class="chart-title">DSA Problem Difficulty</div>
+          <div class="pie-wrap" id="dsaProblemPieChart"></div>
+          <div class="pie-legend" id="dsaProblemPieLegend"></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">DSA Hours Studied - Last 7 Days</div>
+          <div class="bars" id="dsaHoursBarChart"></div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">DSA Topics Learned (Cumulative) - Last 14 Days</div>
+        <div id="dsaLineChart"></div>
+      </div>
+      <div class="stats-strip" id="dsaMonthlyStats"></div>
+      <div class="chart-row">
+        <div class="chart-wrap">
+          <div class="chart-title">DSA Strong Topics (High Confidence)</div>
+          <div class="tag-list" id="dsaStrongTopicsList"></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">DSA Weak Topics (Low Confidence)</div>
+          <div class="tag-list" id="dsaWeakTopicsList"></div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">DSA Improvement Suggestions</div>
+        <ul class="suggestions-list" id="dsaSuggestionsList"></ul>
+      </div>
+
+      <h3 class="section-title">Web Dev Analytics</h3>
+      <div class="stats-strip" id="webDevWeeklyStats"></div>
+      <div class="chart-row">
+        <div class="chart-wrap">
+          <div class="chart-title">Web Dev Hours Studied - Last 7 Days</div>
+          <div class="bars" id="webDevHoursBarChart"></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Web Dev Module Progress</div>
+          <div class="bars" id="webDevModuleProgressChart"></div>
+        </div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-wrap">
+          <div class="chart-title">Project Status</div>
+          <div class="pie-wrap" id="webDevProjectPieChart"></div>
+          <div class="pie-legend" id="webDevProjectPieLegend"></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Web Dev Focus Areas</div>
+          <div class="tag-list" id="webDevFocusList"></div>
+        </div>
+      </div>
+      <div class="stats-strip" id="webDevMonthlyStats"></div>
+      <div class="chart-row">
+        <div class="chart-wrap">
+          <div class="chart-title">Web Dev Strong Topics (High Confidence)</div>
+          <div class="tag-list" id="webDevStrongTopicsList"></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Web Dev Weak Topics (Low Confidence)</div>
+          <div class="tag-list" id="webDevWeakTopicsList"></div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Web Dev Improvement Suggestions</div>
+        <ul class="suggestions-list" id="webDevSuggestionsList"></ul>
+      </div>
+    </section>
+
+    <section id="page-weeklyreview" class="page">
+      <div class="page-head">
+        <h2>Weekly Review</h2>
+        <span class="hint" id="weeklyReviewSummary">this week at a glance</span>
+      </div>
+      <div class="review-hero">
+        <div>
+          <div class="panel-kicker">Review Loop</div>
+          <h3 id="weeklyReviewHeadline">Build a clean weekly signal from your logs.</h3>
+          <p id="weeklyReviewCopy">DSA and Web Dev are reviewed separately, then converted into next-week focus items.</p>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-btn primary" data-quick-action="add-dsa-log">Log DSA</button>
+          <button class="quick-btn" data-quick-action="add-web-log">Log Web Dev</button>
+        </div>
+      </div>
+      <div class="review-grid" id="weeklyReviewStats"></div>
+      <div class="dashboard-lanes">
+        <section class="dashboard-panel">
+          <div class="panel-head"><h2>This Week</h2></div>
+          <ul class="suggestions-list" id="weeklyWinsList"></ul>
+        </section>
+        <section class="dashboard-panel">
+          <div class="panel-head"><h2>Next Week Focus</h2></div>
+          <ul class="suggestions-list" id="nextWeekFocusList"></ul>
+        </section>
+      </div>
+    </section>
+ 
+    <section id="page-achievements" class="page">
+      <div class="page-head">
+        <h2>Achievements</h2>
+        <span class="hint" id="achievementsSummary">0 / 11 unlocked</span>
+      </div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="importPreviewModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="panel-kicker">Import Preview</div>
+        <h2>Review backup before replacing dashboard data</h2>
+      </div>
+      <button class="del-btn" id="cancelImportX" title="Close">✕</button>
+    </div>
+    <div class="import-summary" id="importPreviewSummary"></div>
+    <div class="modal-actions">
+      <button class="reset-btn" id="cancelImportBtn">Cancel</button>
+      <button class="quick-btn primary" id="confirmImportBtn">Import Backup</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+(function(){
+  "use strict";
+ 
+  const STORAGE_KEY = "careerDashboardState";
+ 
+  const RAW_DSA = [
+    ["Arrays","Easy","High"],["Strings","Easy","High"],["Searching","Easy","High"],["Sorting","Easy","High"],
+    ["Recursion","Medium","High"],["Backtracking","Hard","Medium"],["Linked List","Medium","High"],["Stack","Easy","High"],
+    ["Queue","Easy","Medium"],["Deque","Medium","Medium"],["HashMap","Medium","High"],["Heap","Medium","High"],
+    ["Trie","Hard","Medium"],["BST","Medium","High"],["Binary Tree","Medium","High"],["Graph","Hard","High"],
+    ["Greedy","Medium","Medium"],["Dynamic Programming","Hard","High"],["Bit Manipulation","Medium","Medium"],
+    ["STL","Medium","High"],["Segment Tree","Hard","Low"],["Disjoint Set","Hard","Low"],["Sliding Window","Medium","High"],
+    ["Two Pointer","Medium","High"],["Prefix Sum","Easy","Medium"],["Binary Search","Medium","High"],
+    ["Monotonic Stack","Hard","Medium"],["Priority Queue","Medium","Medium"]
+  ];
+ 
+  const MODULE_TOPICS = {
+    cpp: ["Variables & Data Types","Operators","Conditional Statements","Loops","Functions","Pointers","References",
+          "Arrays (language feature)","Strings (std::string)","Structures","Classes & OOP","Templates",
+          "STL (vector, map, set, queue, stack, priority_queue)","File Handling","Exception Handling",
+          "Memory Management","Namespaces","Preprocessor","Modern C++ (auto, lambda, smart pointers, etc.)"],
+    html: ["Document Structure","Semantic Elements","Text Formatting Tags","Links & Navigation","Images & Media","Tables",
+           "Forms & Inputs","Form Validation","Audio & Video","Meta Tags & SEO","Accessibility (ARIA)","Iframes",
+           "Web Storage (localStorage/sessionStorage)","Canvas & SVG Basics","HTML5 APIs (Geolocation, Drag & Drop)"],
+    css: ["Selectors & Specificity","Box Model","Positioning","Flexbox","Grid","Typography & Fonts","Colors & Backgrounds",
+          "Transitions","Animations","Transform","Responsive Design & Media Queries","Pseudo-classes & Pseudo-elements",
+          "CSS Variables","Z-index & Stacking Context","Sass/SCSS Basics"],
+    js: ["Variables","Functions","Scope","Closures","Objects","Arrays","DOM","BOM","Events","ES6","Promises","Fetch",
+         "Async Await","OOP","Modules","Error Handling","Storage","Timers","Projects"],
+    react: ["JSX","Components","Props","State","Hooks","Context API","Routing","Redux","API","Forms","Optimization",
+            "Authentication","Projects","Deployment"],
+    node: ["Node Basics & Runtime","Modules (CommonJS/ES)","NPM & Package Management","File System (fs)","Path Module",
+           "Events & EventEmitter","HTTP Module","Streams & Buffers","Middleware Concept","Async Patterns in Node",
+           "Environment Variables","Error Handling","Debugging Node Apps","Building a REST API"],
+    express: ["Setting Up Express","Routing","Middleware","Request & Response Objects","Route Params & Query Strings",
+              "Error Handling Middleware","Serving Static Files","Templating Engines (EJS)","RESTful API Design",
+              "Authentication (JWT/Sessions)","File Uploads (Multer)","CORS","Connecting to Databases","Deployment"],
+    mongo: ["NoSQL vs SQL","Documents & Collections","CRUD Operations","Schema Design","Mongoose Basics",
+            "Data Modeling & Relationships","Indexes","Aggregation Pipeline","Validation","Querying & Filtering",
+            "Connecting to Node/Express","Atlas (Cloud Setup)","Transactions","Backup & Security Basics"],
+    gitgithub: ["Git Basics (init, add, commit)","Branching & Merging","Status / Log / Diff","Remote Repositories",
+                "Push & Pull","Pull Requests","Merge Conflicts","Rebasing",".gitignore","GitHub Profile & README",
+                "GitHub Issues & Projects","Forking & Cloning","GitHub Actions (CI/CD Basics)","Collaboration Workflow"]
+  };
+ 
+  const PLATFORMS = ["LeetCode","GeeksforGeeks","Codeforces","CodeChef","HackerRank","Coding Ninjas"];
+  const TOPIC_OPTIONS = RAW_DSA.map(t=>t[0]);
+ 
+  const PROJECT_STATUS = ["Planned","In Progress","Completed","On Hold"];
+  const REPO_STATUS = ["Active","Archived","Private"];
+  const REVIEW_STATUS = ["Not Reviewed","Reviewed","Needs Edits","Approved"];
+  const PORTFOLIO_ITEMS = [
+    "Domain / Hosting Set Up","Homepage / Landing Section","About Me Section","Projects Showcase","Skills Section",
+    "Resume Download Link","Contact Form / Info","Responsive Design (Mobile-Friendly)","Custom Styling / Branding",
+    "SEO Basics (meta tags, title)","Deployed Live (public URL)","Social / GitHub Links",
+    "Dark / Light Mode (optional)","Performance Optimized","Analytics Added (optional)"
+  ];
+ 
+  const CORECS_TOPICS = {
+    dbms: ["ER Model","Relational Model","Normalization (1NF–BCNF)","Keys (Primary/Foreign/Candidate)","SQL Basics",
+           "Joins","Transactions & ACID","Concurrency Control","Indexing","Query Optimization","Views",
+           "Stored Procedures & Triggers","NoSQL Basics"],
+    os: ["Process vs Thread","Process Scheduling","CPU Scheduling Algorithms","Memory Management","Paging & Segmentation",
+         "Virtual Memory","Deadlocks","Synchronization (Semaphores/Mutex)","File Systems","I/O Management","Disk Scheduling"],
+    cn: ["OSI Model","TCP/IP Model","IP Addressing & Subnetting","TCP vs UDP","HTTP/HTTPS","DNS","Routing Algorithms",
+         "Congestion Control","Network Security Basics","Sockets","Application Layer Protocols"],
+    oop: ["Classes & Objects","Encapsulation","Abstraction","Inheritance","Polymorphism","Constructors & Destructors",
+          "Interfaces vs Abstract Classes","Method Overloading/Overriding","SOLID Principles","Design Patterns Basics"],
+    sysdesign: ["Scalability Basics","Load Balancing","Caching","Database Sharding","CAP Theorem",
+                "Microservices vs Monolith","Message Queues","API Design (REST/GraphQL)","Rate Limiting",
+                "High-Level Design Practice","Low-Level Design Practice"],
+    sql: ["SELECT & Filtering","Joins (Inner/Outer/Self)","Aggregate Functions","GROUP BY & HAVING","Subqueries",
+          "Window Functions","Indexes","Views","Stored Procedures","Transactions","Query Optimization"],
+    aptitude: ["Number System","Percentages","Profit & Loss","Time & Work","Time Speed & Distance",
+               "Permutations & Combinations","Probability","Ratio & Proportion","Averages","Logical Reasoning",
+               "Verbal Ability","Data Interpretation"]
+  };
+  const CORECS_SUBJECTS = [
+    {id:"dbms", name:"DBMS"}, {id:"os", name:"Operating System"}, {id:"cn", name:"Computer Networks"},
+    {id:"oop", name:"OOP"}, {id:"sysdesign", name:"System Design"}, {id:"sql", name:"SQL"}, {id:"aptitude", name:"Aptitude"}
+  ];
+ 
+  const EVENT_TYPES = ["Study","Revision","Project","Contest","Interview"];
+  const EVENT_COLORS = { Study:"var(--success)", Revision:"var(--accent)", Project:"var(--info)",
+                          Contest:"var(--purple)", Interview:"var(--pink)", Missed:"var(--danger)" };
+  const REVISION_INTERVALS = [
+    {field:"rev1", day:1}, {field:"rev2", day:3}, {field:"rev3", day:7}, {field:"rev4", day:15}, {field:"rev5", day:30}
+  ];
+ 
+  const INTERVIEW_ITEMS = [
+    "Resume-Based Q&A Prep","Project Deep-Dive Prep","DSA Mock Interview","System Design Mock Interview",
+    "Behavioral Questions (STAR Method)","Company Research","Mock Interview with Peer/Mentor",
+    "Whiteboard / Online Judge Practice","Common CS Fundamentals Q&A","Salary Negotiation Basics",
+    "Questions to Ask the Interviewer","Dress & Logistics Prep"
+  ];
+  const SOFT_ITEMS = [
+    "Communication Skills","Public Speaking Practice","Group Discussion Practice","Teamwork & Collaboration",
+    "Time Management","Email / Professional Writing","LinkedIn Profile Optimization","Networking Basics",
+    "Conflict Resolution","Leadership Experience"
+  ];
+  const PLACEMENTPREP_ITEMS = [
+    "Updated Resume Ready","Portfolio Live & Linked","LinkedIn Updated","Target Companies List Made",
+    "Aptitude Practice Done","Mock Placement Test Taken","Reference List Prepared",
+    "Offer Comparison Criteria Defined","Interview Wardrobe Ready","Placement Cell Registration Done"
+  ];
+  const CHART_COLORS = { accent:"#E8A33D", accentLight:"#F4C468", success:"#4FB286", warn:"#E8A33D",
+                          danger:"#E2694F", info:"#6C9BD1", purple:"#9B7EDE", textFaint:"#59627A" };
+  const INTERNSHIP_STATUS = ["Applied","OA","Interview","Offer","Rejected","Withdrawn"];
+  const INTERNSHIP_RESULT = ["Pending","Selected","Rejected"];
+ 
+  const CATEGORIES = [
+    {id:"dsa", code:"DSA", name:"DSA", live:true, weight:30},
+    {id:"cpp", code:"C++", name:"C++", title:"C++ — Programming Language", live:true, moduleKey:"cpp", weight:null},
+    {id:"html", code:"HTM", name:"HTML", title:"HTML — Structure & Markup", live:true, moduleKey:"html", weight:null},
+    {id:"css", code:"CSS", name:"CSS", title:"CSS — Styling & Layout", live:true, moduleKey:"css", weight:null},
+    {id:"js", code:"JS", name:"JavaScript", title:"JavaScript — Core Concepts", live:true, moduleKey:"js", weight:null},
+    {id:"react", code:"RCT", name:"React", title:"React — Component Library", live:true, moduleKey:"react", weight:null},
+    {id:"node", code:"ND", name:"Node.js", title:"Node.js — Runtime & Backend Basics", live:true, moduleKey:"node", weight:null},
+    {id:"express", code:"EXP", name:"Express", title:"Express — Web Framework", live:true, moduleKey:"express", weight:null},
+    {id:"mongo", code:"MDB", name:"MongoDB", title:"MongoDB — Database", live:true, moduleKey:"mongo", weight:null},
+    {id:"gitgithub", code:"GIT", name:"Git & GitHub", title:"Git & GitHub — Version Control", live:true, moduleKey:"gitgithub", weight:null},
+    {id:"projects", code:"PRJ", name:"Projects", live:true, weight:20},
+    {id:"corecs", code:"CCS", name:"Core CS Subjects", live:true, weight:15},
+    {id:"interview", code:"INT", name:"Interview Preparation", live:true, weight:null},
+    {id:"soft", code:"SFT", name:"Soft Skills", live:true, weight:null},
+    {id:"resume", code:"RES", name:"Resume", live:true, weight:10},
+    {id:"portfolio", code:"PRT", name:"Portfolio", live:true, weight:null},
+    {id:"github", code:"GH", name:"GitHub", live:true, weight:10},
+    {id:"placement", code:"PLC", name:"Placement Preparation", live:true, weight:null},
+  ];
+  const WEBDEV_IDS = ["html","css","js","react","node","express","mongo","gitgithub"];
+  const WEBDEV_TOPIC_OPTIONS = WEBDEV_IDS.flatMap(id => MODULE_TOPICS[id].map(topic => `${CATEGORIES.find(c=>c.id===id).name}: ${topic}`));
+ 
+  const PIPELINE = [
+    {n:1, label:"Dashboard shell + DSA tracker", status:"done"},
+    {n:2, label:"Web Dev sheets (HTML → GitHub)", status:"done"},
+    {n:3, label:"Coding Tracker + Daily DSA/Web Dev Logs", status:"done"},
+    {n:4, label:"Projects, GitHub, Resume, Portfolio", status:"done"},
+    {n:5, label:"Core CS Subjects + Notes Index", status:"done"},
+    {n:6, label:"Calendar, Streaks, Revision Engine", status:"done"},
+    {n:7, label:"Analytics, Placement Score, Badges", status:"done"},
+    {n:8, label:"Navigation polish + final QA", status:"next"},
+  ];
+ 
+  function freshDsaTopics(){
+    return RAW_DSA.map((t,i)=>({
+      id:"t"+i, name:t[0], difficulty:t[1], importance:t[2],
+      completed:false, lecture:"", dateLearned:"", confidence:"", practiceQs:0,
+      rev1:false, rev2:false, rev3:false, rev4:false, rev5:false, notes:""
+    }));
+  }
+  function freshModuleTopics(key){
+    return MODULE_TOPICS[key].map((name,i)=>({
+      id:key+"_"+i, name, completed:false, practice:false, miniProject:false, revision:false, confidence:"", notes:""
+    }));
+  }
+  function defaultModules(){
+    const obj = {};
+    Object.keys(MODULE_TOPICS).forEach(k=>{ obj[k] = freshModuleTopics(k); });
+    return obj;
+  }
+  function defaultProjects(){
+    const mk = (name, category, difficulty, status, tech, learning, improvements, priority, rating) => ({
+      id:newId("proj"), name, category, difficulty, status, githubLink:"", liveLink:"", technologies:tech,
+      startDate:"", completionDate:"", timeInvested:"", learning, improvements, priority, rating
+    });
+    return [
+      mk("Portfolio","Personal","Easy","Completed","HTML, CSS","Built structure and layout","","Medium",4),
+      mk("Amazon Clone","E-commerce","Medium","In Progress","HTML, CSS, JavaScript","","Add cart, search filtering, dynamic rendering","High",3),
+      mk("Netflix Clone","Clone","Medium","Planned","","","","Low",""),
+      mk("Weather App","Utility","Easy","Planned","","","","Low",""),
+      mk("Chat App","Realtime","Hard","Planned","","","","Low",""),
+      mk("Expense Tracker","Utility","Medium","Planned","","","","Low",""),
+      mk("E-commerce","Full Stack","Hard","Planned","","","","Medium",""),
+      mk("Blog","Full Stack","Medium","Planned","","","","Low",""),
+      mk("Task Manager","Full Stack","Medium","Planned","","","","Medium",""),
+    ];
+  }
+  function defaultGithubRepos(){
+    return [
+      { id:newId("repo"), repository:"amazon-clone", language:"JavaScript", stars:0, commits:0, issues:0,
+        status:"Active", lastUpdated:"", readme:false, liveDemo:false, contribution:"" }
+    ];
+  }
+  function defaultResume(){
+    return [
+      { id:newId("res"), version:"v1", lastUpdated:"", projectsAdded:false, skillsAdded:false, certificationsAdded:false, reviewStatus:"Not Reviewed" }
+    ];
+  }
+  function defaultPortfolio(){
+    return PORTFOLIO_ITEMS.map((name,i)=>({ id:"port_"+i, name, completed:false, notes:"" }));
+  }
+  function freshChecklist(prefix, items){
+    return items.map((name,i)=>({ id:prefix+"_"+i, name, completed:false, notes:"" }));
+  }
+  function defaultInternships(){ return []; }
+  function freshCorecsTopics(subjectId){
+    return CORECS_TOPICS[subjectId].map((name,i)=>({
+      id:subjectId+"_"+i, name, completed:false, practice:false, revision:false, confidence:"", notes:""
+    }));
+  }
+  function defaultCorecs(){
+    const obj = {};
+    CORECS_SUBJECTS.forEach(s=>{ obj[s.id] = freshCorecsTopics(s.id); });
+    return obj;
+  }
+  function defaultState(){
+    return {
+      profile:{ phase:"Web Development (JavaScript)", semester:"Set your semester", focus:"Finish JavaScript, then add cart & search logic to the Amazon Clone" },
+      dsa: freshDsaTopics(),
+      modules: defaultModules(),
+      problems: [],
+      dailyLog: [],
+      webDevDailyLog: [],
+      projects: defaultProjects(),
+      githubRepos: defaultGithubRepos(),
+      resume: defaultResume(),
+      portfolio: defaultPortfolio(),
+      corecs: defaultCorecs(),
+      notes: [],
+      events: [],
+      interview: freshChecklist("interview", INTERVIEW_ITEMS),
+      soft: freshChecklist("soft", SOFT_ITEMS),
+      placementPrep: freshChecklist("placement", PLACEMENTPREP_ITEMS),
+      internships: defaultInternships(),
+      certifications: [],
+      settings:{ theme:"dark", lastBackupAt:"" }
+    };
+  }
+ 
+  function newId(prefix){ return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+ 
+  // merges saved data with the current default shape so older saves (from earlier iterations) upgrade safely
+  function ensureShape(loaded){
+    const base = defaultState();
+    if(!loaded) return base;
+    const merged = {
+      profile: Object.assign({}, base.profile, loaded.profile || {}),
+      dsa: Array.isArray(loaded.dsa) ? loaded.dsa : base.dsa,
+      modules: {}
+    };
+    Object.keys(base.modules).forEach(k=>{
+      const arr = loaded.modules && loaded.modules[k];
+      merged.modules[k] = Array.isArray(arr) ? arr : base.modules[k];
+    });
+    merged.problems = Array.isArray(loaded.problems) ? loaded.problems : [];
+    merged.dailyLog = Array.isArray(loaded.dailyLog) ? loaded.dailyLog : [];
+    merged.webDevDailyLog = Array.isArray(loaded.webDevDailyLog) ? loaded.webDevDailyLog : [];
+    merged.projects = Array.isArray(loaded.projects) ? loaded.projects : base.projects;
+    merged.githubRepos = Array.isArray(loaded.githubRepos) ? loaded.githubRepos : base.githubRepos;
+    merged.resume = Array.isArray(loaded.resume) ? loaded.resume : base.resume;
+    merged.portfolio = Array.isArray(loaded.portfolio) ? loaded.portfolio : base.portfolio;
+    merged.corecs = {};
+    CORECS_SUBJECTS.forEach(s=>{
+      const arr = loaded.corecs && loaded.corecs[s.id];
+      merged.corecs[s.id] = Array.isArray(arr) ? arr : base.corecs[s.id];
+    });
+    merged.notes = Array.isArray(loaded.notes) ? loaded.notes : [];
+    merged.events = Array.isArray(loaded.events) ? loaded.events : [];
+    merged.interview = Array.isArray(loaded.interview) ? loaded.interview : base.interview;
+    merged.soft = Array.isArray(loaded.soft) ? loaded.soft : base.soft;
+    merged.placementPrep = Array.isArray(loaded.placementPrep) ? loaded.placementPrep : base.placementPrep;
+    merged.internships = Array.isArray(loaded.internships) ? loaded.internships : [];
+    merged.certifications = Array.isArray(loaded.certifications) ? loaded.certifications : [];
+    merged.settings = Object.assign({}, base.settings, loaded.settings || {});
+    return merged;
+  }
+ 
+  let state = null;
+  let saveTimer = null;
+  let pendingSave = false;
+  let pendingImportState = null;
+ 
+  // ---------- Storage backend selection ----------
+  // window.storage only exists inside Claude's own artifact viewer. If it's missing
+  // entirely, this file is being opened some other way (e.g. downloaded and opened
+  // directly in a browser) - in that situation this is just an ordinary local HTML
+  // page, and the browser's own localStorage is the appropriate, expected way to
+  // persist data for it (the "don't use localStorage" rule is specifically about
+  // relying on it *inside* Claude's sandboxed artifact iframe, which this isn't).
+  const LOCAL_FALLBACK_PREFIX = "career_dashboard_fallback_";
+  let storageBackend = "none"; // "claude" | "local" | "none"
+ 
+  function claudeStorageAvailable(){
+    return typeof window.storage !== "undefined"
+      && window.storage !== null
+      && typeof window.storage.get === "function"
+      && typeof window.storage.set === "function";
+  }
+  function localStorageAvailable(){
+    try{
+      const k = "__ls_test__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
+    }catch(e){ return false; }
+  }
+  const localBackend = {
+    get: async (key)=>{
+      const v = window.localStorage.getItem(LOCAL_FALLBACK_PREFIX+key);
+      if(v===null || v===undefined) throw new Error("not found (local browser storage)");
+      return { key, value:v, shared:false };
+    },
+    set: async (key, value)=>{
+      window.localStorage.setItem(LOCAL_FALLBACK_PREFIX+key, value);
+      return { key, value, shared:false };
+    }
+  };
+  function resolveStorageBackend(){
+    if(claudeStorageAvailable()){ storageBackend = "claude"; return window.storage; }
+    if(localStorageAvailable()){ storageBackend = "local"; return localBackend; }
+    storageBackend = "none";
+    return null;
+  }
+  const storage = resolveStorageBackend();
+  function storageIsAvailable(){ return storageBackend !== "none"; }
+ 
+  async function loadState(){
+    try{
+      const res = await storage.get(STORAGE_KEY, false);
+      if(res && res.value) return { data: JSON.parse(res.value), error: null };
+      return { data: null, error: null };
+    }catch(e){
+      console.error("loadState error", e);
+      return { data: null, error: e };
+    }
+  }
+ 
+  function setSaveIndicator(text, cls){
+    const ind = document.getElementById("savedIndicator");
+    if(!ind) return;
+    ind.textContent = text;
+    ind.classList.remove("saving","save-error");
+    if(cls) ind.classList.add(cls);
+  }
+ 
+  let saveInFlight = false;
+  let saveQueuedAgain = false;
+  let consecutiveFailures = 0;
+ 
+  async function doSaveNow(){
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if(!storageIsAvailable()){
+      pendingSave = false;
+      setSaveIndicator("autosave unavailable", "save-error");
+      return;
+    }
+    if(saveInFlight){
+      saveQueuedAgain = true;
+      return;
+    }
+    saveInFlight = true;
+    pendingSave = false;
+    setSaveIndicator("saving…", "saving");
+    const ind = document.getElementById("savedIndicator");
+    try{
+      const payload = JSON.stringify(state);
+      const result = await storage.set(STORAGE_KEY, payload, false);
+      if(!result){
+        throw new Error("storage.set resolved but returned an empty/falsy result");
+      }
+      setSaveIndicator(storageBackend==="local" ? "saved (this browser) ✓" : "saved ✓", null);
+      if(ind) ind.title = "Click to save now";
+      consecutiveFailures = 0;
+    }catch(e){
+      pendingSave = true;
+      consecutiveFailures++;
+      const msg = (e && e.message) ? e.message : String(e);
+      setSaveIndicator("save failed (" + msg.slice(0,40) + ") — click to retry", "save-error");
+      if(ind) ind.title = "Error detail: " + msg;
+      console.error("save failed:", e);
+      if(consecutiveFailures >= 2){
+        showBackupNudge(msg);
+      }
+    }finally{
+      saveInFlight = false;
+      if(saveQueuedAgain){
+        saveQueuedAgain = false;
+        doSaveNow();
+      }
+    }
+  }
+ 
+  let backupNudgeShown = false;
+  function showBackupNudge(errMsg){
+    if(backupNudgeShown) return;
+    backupNudgeShown = true;
+    const banner = document.getElementById("loadErrorBanner");
+    if(banner){
+      banner.style.display = "block";
+      banner.innerHTML = `⚠ Autosave keeps failing (${errMsg.slice(0,80)}). Your changes are only in this browser tab right now — scroll to the bottom of the Dashboard and click <b>Export backup</b> to save a copy you control.`;
+    }
+  }
+ 
+  function scheduleSave(){
+    if(!storageIsAvailable()){
+      setSaveIndicator("autosave unavailable", "save-error");
+      return;
+    }
+    pendingSave = true;
+    setSaveIndicator("saving…", "saving");
+    if(typeof applyAllMobileLabels === "function") applyAllMobileLabels();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(doSaveNow, 400);
+  }
+ 
+  function flushSaveIfPending(){
+    if(pendingSave) doSaveNow();
+  }
+ 
+  // Safety net: a 400ms debounce is fine while you're actively typing, but if the
+  // artifact is closed/hidden before that timer fires the write would otherwise be
+  // lost. These listeners force an immediate write the moment that happens.
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushSaveIfPending(); });
+  window.addEventListener("pagehide", flushSaveIfPending);
+  window.addEventListener("beforeunload", flushSaveIfPending);
+  setInterval(flushSaveIfPending, 15000); // light periodic safety net, not the primary mechanism
+ 
+  function pctColor(p){
+    if(p>=75) return "pct-good";
+    if(p>=40) return "pct-warn";
+    if(p>0) return "pct-bad";
+    return "pct-flat";
+  }
+  function barColor(p){
+    if(p>=75) return "var(--success)";
+    if(p>=40) return "var(--warn)";
+    if(p>0) return "var(--danger)";
+    return "var(--border-strong)";
+  }
+ 
+  function dsaStats(){
+    const total = state.dsa.length;
+    const done = state.dsa.filter(t=>t.completed).length;
+    return {total, done, pct: total? (done/total*100) : 0};
+  }
+ 
+  // ---------- Date helpers (local-time safe, avoids UTC off-by-one issues) ----------
+  function parseDateStr(s){
+    if(!s) return null;
+    const parts = s.split("-").map(Number);
+    if(parts.length!==3 || parts.some(isNaN)) return null;
+    return new Date(parts[0], parts[1]-1, parts[2]);
+  }
+  function fmtDateLocal(d){
+    const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+  function todayLocal(){ const d = new Date(); d.setHours(0,0,0,0); return d; }
+ 
+  // ---------- Study Streak ----------
+  function studyDatesSet(){
+    const set = new Set();
+    state.dailyLog.forEach(d=>{ if(d.date) set.add(d.date); });
+    state.webDevDailyLog.forEach(d=>{ if(d.date) set.add(d.date); });
+    state.problems.forEach(p=>{ if(p.date) set.add(p.date); });
+    return set;
+  }
+  function dsaStudyDatesSet(){
+    const set = new Set();
+    state.dailyLog.forEach(d=>{ if(d.date) set.add(d.date); });
+    state.problems.forEach(p=>{ if(p.date) set.add(p.date); });
+    return set;
+  }
+  function webDevStudyDatesSet(){
+    const set = new Set();
+    state.webDevDailyLog.forEach(d=>{ if(d.date) set.add(d.date); });
+    state.projects.forEach(p=>{
+      if(p.startDate) set.add(p.startDate);
+      if(p.completionDate) set.add(p.completionDate);
+    });
+    return set;
+  }
+  function streakStatsFromDates(dates){
+    let current = 0;
+    const cursor = todayLocal();
+    if(!dates.has(fmtDateLocal(cursor))) cursor.setDate(cursor.getDate()-1);
+    while(dates.has(fmtDateLocal(cursor))){
+      current++;
+      cursor.setDate(cursor.getDate()-1);
+    }
+    const sorted = Array.from(dates).map(parseDateStr).filter(Boolean).sort((a,b)=>a-b);
+    let best=0, run=0, prev=null;
+    sorted.forEach(d=>{
+      if(prev){
+        const diff = Math.round((d-prev)/86400000);
+        run = diff===1 ? run+1 : 1;
+      } else run = 1;
+      best = Math.max(best, run);
+      prev = d;
+    });
+    const now = new Date();
+    const monthCount = sorted.filter(d=> d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth()).length;
+    const yearCount = sorted.filter(d=> d.getFullYear()===now.getFullYear()).length;
+    return {current, best, monthCount, yearCount};
+  }
+  function computeStreaks(){
+    return streakStatsFromDates(studyDatesSet());
+  }
+  function computeTrackStreaks(track){
+    return streakStatsFromDates(track==="webdev" ? webDevStudyDatesSet() : dsaStudyDatesSet());
+  }
+ 
+  // ---------- Smart Revision Engine ----------
+  function dueRevisionsToday(){
+    const today = todayLocal();
+    const due = [];
+    state.dsa.forEach(t=>{
+      if(!t.completed || !t.dateLearned) return;
+      const learned = parseDateStr(t.dateLearned);
+      if(!learned) return;
+      for(const iv of REVISION_INTERVALS){
+        if(!t[iv.field]){
+          const dueDate = new Date(learned);
+          dueDate.setDate(dueDate.getDate()+iv.day);
+          if(dueDate <= today){
+            due.push({topic:t, field:iv.field, day:iv.day});
+          }
+          break;
+        }
+      }
+    });
+    return due;
+  }
+  function moduleStats(key){
+    const arr = state.modules[key];
+    const total = arr.length;
+    const done = arr.filter(t=>t.completed).length;
+    return {total, done, pct: total? (done/total*100) : 0};
+  }
+  function projectStats(){
+    const list = state.projects;
+    const total = list.length;
+    const done = list.filter(p=>p.status==="Completed").length;
+    return {total, done, pct: total? (done/total*100) : 0};
+  }
+  function githubStats(){
+    const list = state.githubRepos;
+    const total = list.length;
+    if(total===0) return {total:0, done:0, pct:0};
+    const scoreSum = list.reduce((a,r)=> a + ((r.readme?1:0)+(r.liveDemo?1:0))/2, 0);
+    const done = list.filter(r=>r.readme && r.liveDemo).length;
+    return {total, done, pct: scoreSum/total*100};
+  }
+  function resumeStats(){
+    const list = state.resume;
+    const total = list.length;
+    if(total===0) return {total:0, done:0, pct:0, latest:null};
+    const map = {"Approved":100,"Reviewed":66,"Needs Edits":33,"Not Reviewed":0,"":0};
+    const latest = list[0];
+    const pct = map[latest.reviewStatus] ?? 0;
+    return {total, done: pct>=100?1:0, pct, latest};
+  }
+  function portfolioStats(){
+    const list = state.portfolio;
+    const total = list.length;
+    const done = list.filter(t=>t.completed).length;
+    return {total, done, pct: total? (done/total*100) : 0};
+  }
+  function corecsSubjectStats(subjectId){
+    const arr = state.corecs[subjectId];
+    const total = arr.length;
+    const done = arr.filter(t=>t.completed).length;
+    return {total, done, pct: total? (done/total*100) : 0};
+  }
+  function corecsAggStats(){
+    let total=0, done=0;
+    const pcts = CORECS_SUBJECTS.map(s=>{
+      const st = corecsSubjectStats(s.id);
+      total += st.total; done += st.done;
+      return st.pct;
+    });
+    const avg = pcts.reduce((a,b)=>a+b,0)/pcts.length;
+    return {total, done, pct: avg};
+  }
+  function categoryStats(cat){
+    if(cat.id === "dsa") return dsaStats();
+    if(cat.moduleKey) return moduleStats(cat.moduleKey);
+    if(cat.id === "projects") return projectStats();
+    if(cat.id === "github") return githubStats();
+    if(cat.id === "resume") return resumeStats();
+    if(cat.id === "portfolio") return portfolioStats();
+    if(cat.id === "corecs") return corecsAggStats();
+    if(cat.id === "interview") return checklistStats(state.interview);
+    if(cat.id === "soft") return checklistStats(state.soft);
+    if(cat.id === "placement") return checklistStats(state.placementPrep);
+    return {total:0, done:0, pct:0};
+  }
+  function checklistStats(arr){
+    const total = arr.length;
+    const done = arr.filter(t=>t.completed).length;
+    return {total, done, pct: total? (done/total*100) : 0};
+  }
+  function categoryPct(cat){ return categoryStats(cat).pct; }
+ 
+  function overallPct(){
+    const vals = CATEGORIES.map(categoryPct);
+    return vals.reduce((a,b)=>a+b,0)/vals.length;
+  }
+  function webDevAvg(){
+    const vals = WEBDEV_IDS.map(id=>categoryPct(CATEGORIES.find(c=>c.id===id)));
+    return vals.reduce((a,b)=>a+b,0)/vals.length;
+  }
+  function readinessPct(){
+    const dsa = categoryPct(CATEGORIES.find(c=>c.id==="dsa"));
+    const proj = categoryPct(CATEGORIES.find(c=>c.id==="projects"));
+    const gh = categoryPct(CATEGORIES.find(c=>c.id==="github"));
+    const res = categoryPct(CATEGORIES.find(c=>c.id==="resume"));
+    const ccs = categoryPct(CATEGORIES.find(c=>c.id==="corecs"));
+    const web = webDevAvg();
+    return (dsa*30 + web*15 + proj*20 + gh*10 + res*10 + ccs*15)/100;
+  }
+ 
+  function switchTab(tabId){
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tabId));
+    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active", p.id==="page-"+tabId));
+    window.scrollTo(0, 0);
+  }
+ 
+  function makeTab(id, label){
+    const b = document.createElement("button");
+    b.className = "tab" + (id==="dashboard" ? " active" : "");
+    b.dataset.tab = id;
+    b.textContent = label;
+    b.onclick = ()=>switchTab(id);
+    return b;
+  }
+  function makeNavLabel(label){
+    const span = document.createElement("span");
+    span.className = "tab-label";
+    span.textContent = label;
+    return span;
+  }
+  function buildTabs(){
+    const nav = document.getElementById("tabs");
+    nav.innerHTML = "";
+    nav.appendChild(makeTab("dashboard","Dashboard"));
+    nav.appendChild(makeNavLabel("Learn"));
+    const dsaTab = makeTab("dsa","DSA"); nav.appendChild(dsaTab);
+    nav.appendChild(makeTab("cpp","C++"));
+    const moduleTabs = CATEGORIES.filter(c=>c.moduleKey && c.id!=="cpp");
+    moduleTabs.forEach((cat,i)=>{
+      const t = makeTab(cat.id, cat.name);
+      if(i===moduleTabs.length-1) t.classList.add("group-end");
+      nav.appendChild(t);
+    });
+    nav.appendChild(makeNavLabel("Track"));
+    nav.appendChild(makeTab("problems","Problems"));
+    nav.appendChild(makeTab("dailylog","DSA Log"));
+    nav.appendChild(makeTab("webdevdailylog","Web Dev Log"));
+    nav.appendChild(makeTab("notes","Notes"));
+    nav.appendChild(makeTab("calendar","Calendar"));
+    nav.appendChild(makeNavLabel("Career"));
+    nav.appendChild(makeTab("internships","Internship"));
+    const certsTab = makeTab("certifications","Certifications");
+    certsTab.classList.add("group-end");
+    nav.appendChild(certsTab);
+    const liveTabs = CATEGORIES.filter(c=>c.live && !c.moduleKey && c.id!=="dsa");
+    liveTabs.forEach((cat,i)=>{
+      const t = makeTab(cat.id, cat.name);
+      if(i===liveTabs.length-1) t.classList.add("group-end");
+      nav.appendChild(t);
+    });
+    nav.appendChild(makeNavLabel("Review"));
+    nav.appendChild(makeTab("weeklyreview","Weekly Review"));
+    nav.appendChild(makeTab("analytics","Analytics"));
+    nav.appendChild(makeTab("achievements","Achievements"));
+    document.getElementById("brandHome").addEventListener("click", ()=>switchTab("dashboard"));
+    document.getElementById("savedIndicator").addEventListener("click", ()=>doSaveNow());
+  }
+ 
+  function buildModulePages(){
+    const main = document.querySelector("main");
+    CATEGORIES.filter(c=>c.moduleKey).forEach(cat=>{
+      const section = document.createElement("section");
+      section.className = "page";
+      section.id = "page-"+cat.id;
+      section.innerHTML = `
+        <div class="page-head">
+          <h2>${cat.title}</h2>
+          <span class="hint" id="summary-${cat.id}">0 / 0 complete</span>
+        </div>
+        <div class="filter-bar">
+          <input id="moduleSearch-${cat.id}" type="search" placeholder="Search ${cat.name} topics" data-module-filter="${cat.id}" />
+          <select id="moduleConfidence-${cat.id}" data-module-filter="${cat.id}">
+            <option value="">All confidence</option><option>Low</option><option>Medium</option><option>High</option>
+          </select>
+          <select id="moduleDone-${cat.id}" data-module-filter="${cat.id}">
+            <option value="">All progress</option><option value="done">Completed</option><option value="todo">Not completed</option>
+          </select>
+        </div>
+        <button class="add-row-btn" id="addTopicBtn-${cat.id}">+ Add Topic</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Topic</th><th>Completed</th><th>Practice</th><th>Mini Project</th><th>Revision</th><th>Confidence</th><th>Notes</th><th></th></tr>
+            </thead>
+            <tbody id="body-${cat.id}"></tbody>
+          </table>
+        </div>
+      `;
+      main.appendChild(section);
+      document.getElementById(`addTopicBtn-${cat.id}`).addEventListener("click", ()=>addModuleTopic(cat));
+    });
+  }
+ 
+  function readinessStatus(pct){
+    if(pct>=90) return {label:"Placement Ready", color:"var(--success)"};
+    if(pct>=70) return {label:"Interview Ready", color:"var(--accent)"};
+    if(pct>=40) return {label:"Building Momentum", color:"var(--info)"};
+    return {label:"Early Stage", color:"var(--text-faint)"};
+  }
+  function renderHero(){
+    const overall = overallPct();
+    const readiness = readinessPct();
+    document.getElementById("overallValue").textContent = overall.toFixed(1)+"%";
+    document.getElementById("overallBar").style.width = overall+"%";
+    document.getElementById("readinessValue").textContent = Math.round(readiness)+"%";
+    const circumference = 427.3;
+    const offset = circumference * (1 - readiness/100);
+    document.getElementById("readinessRing").style.strokeDashoffset = offset;
+    const status = readinessStatus(readiness);
+    const statusEl = document.getElementById("readinessStatus");
+    statusEl.textContent = status.label;
+    statusEl.style.color = status.color;
+ 
+    document.getElementById("fieldPhase").value = state.profile.phase;
+    document.getElementById("fieldSemester").value = state.profile.semester;
+    document.getElementById("fieldFocus").value = state.profile.focus;
+  }
+  function applyTheme(){
+    const theme = state.settings && state.settings.theme === "light" ? "light" : "dark";
+    document.body.classList.toggle("theme-light", theme==="light");
+    const btn = document.getElementById("themeToggle");
+    if(btn) btn.textContent = theme==="light" ? "Light" : "Dark";
+  }
+  function toggleTheme(){
+    state.settings = state.settings || {};
+    state.settings.theme = state.settings.theme === "light" ? "dark" : "light";
+    applyTheme();
+    scheduleSave();
+  }
+  function renderBackupReminder(){
+    const el = document.getElementById("backupReminder");
+    if(!el) return;
+    const last = state.settings && state.settings.lastBackupAt ? parseDateStr(state.settings.lastBackupAt) : null;
+    const today = todayLocal();
+    const days = last ? Math.round((today-last)/86400000) : null;
+    const safe = days !== null && days <= 7;
+    el.className = "backup-reminder" + (safe ? " safe" : "");
+    const text = safe
+      ? `Backup is fresh. Last export was ${days===0 ? "today" : days+" day"+(days===1?"":"s")+" ago"}.`
+      : `Backup reminder: export your dashboard ${days===null ? "today" : "again"} so your progress is easy to restore.`;
+    el.innerHTML = `<div class="backup-copy">${text}</div><button class="quick-btn ${safe ? "" : "primary"}" id="backupReminderBtn">Export Backup</button>`;
+    const btn = document.getElementById("backupReminderBtn");
+    if(btn) btn.addEventListener("click", exportBackup);
+  }
+ 
+  function renderGrid(){
+    const grid = document.getElementById("categoryGrid");
+    grid.innerHTML = "";
+    const groups = [
+      {title:"Core Learning", ids:["dsa","cpp","corecs"]},
+      {title:"Web Development", ids:WEBDEV_IDS},
+      {title:"Career Assets", ids:["projects","github","resume","portfolio"]},
+      {title:"Placement Prep", ids:["interview","soft","placement","internships","certifications"]},
+    ];
+    const renderCard = (cat)=>{
+      const card = document.createElement("div");
+      if(cat.live){
+        const s = categoryStats(cat);
+        const pct = s.pct;
+        const left = s.total - s.done;
+        const hrs = Math.round(left * (cat.id==="dsa" ? 2 : 1.5));
+        card.className = "card live";
+        card.onclick = ()=>switchTab(cat.id);
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="code-chip">${cat.code}</span>
+            <span class="card-name">${cat.name}</span>
+            <span class="card-status status-live">● live</span>
+          </div>
+          <div class="card-pct ${pctColor(pct)}">${Math.round(pct)}%</div>
+          <div class="card-bar"><div class="card-bar-fill" style="width:${pct}%; background:${barColor(pct)}"></div></div>
+          <div class="card-meta"><span>${s.total} total</span><span>${s.done} done</span><span>${left} left</span></div>
+          <div class="card-meta"><span>⏱ ${hrs} hrs left</span><span></span></div>
+        `;
+      } else {
+        card.className = "card locked";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="code-chip">${cat.code}</span>
+            <span class="card-name">${cat.name}</span>
+            <span class="card-status status-locked">○ locked</span>
+          </div>
+          <div class="card-lock-msg">Not built yet</div>
+          <div class="card-lock-tag">Iteration ${cat.iteration}</div>
+        `;
+      }
+      return card;
+    };
+    groups.forEach(group=>{
+      const cats = group.ids.map(id=>CATEGORIES.find(c=>c.id===id)).filter(Boolean);
+      if(!cats.length) return;
+      const section = document.createElement("section");
+      section.className = "module-group";
+      section.innerHTML = `<h3 class="module-group-title">${group.title}</h3><div class="module-group-grid"></div>`;
+      const inner = section.querySelector(".module-group-grid");
+      cats.forEach(cat=>inner.appendChild(renderCard(cat)));
+      grid.appendChild(section);
+    });
+  }
+ 
+  function renderPipeline(){
+    const wrap = document.getElementById("pipeline");
+    wrap.innerHTML = "";
+    PIPELINE.forEach((stage,idx)=>{
+      const node = document.createElement("div");
+      node.className = "stage-node "+stage.status;
+      const dotContent = stage.status==="done" ? "✓" : stage.n;
+      node.innerHTML = `<div class="stage-dot">${dotContent}</div><div class="stage-label">${stage.label}</div>`;
+      wrap.appendChild(node);
+      if(idx < PIPELINE.length-1){
+        const conn = document.createElement("div");
+        conn.className = "stage-connector";
+        wrap.appendChild(conn);
+      }
+    });
+  }
+ 
+  function selectHtml(field, options, current){
+    return `<select data-field="${field}">${options.map(o=>`<option value="${o}" ${o===current?"selected":""}>${o||"—"}</option>`).join("")}</select>`;
+  }
+  function escapeAttr(v){ return (v===undefined||v===null) ? "" : String(v).replace(/"/g,"&quot;"); }
+  function escapeHtml(v){
+    return (v===undefined||v===null) ? "" : String(v)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function norm(v){ return String(v || "").toLowerCase().trim(); }
+  function rowMatchesText(values, query){
+    const q = norm(query);
+    if(!q) return true;
+    return values.some(v=>norm(v).includes(q));
+  }
+  function applyMobileLabels(table){
+    if(!table) return;
+    const labels = Array.from(table.querySelectorAll("thead th")).map(th=>th.textContent.trim());
+    table.querySelectorAll("tbody tr").forEach(tr=>{
+      Array.from(tr.children).forEach((td,i)=> td.setAttribute("data-label", labels[i] || ""));
+    });
+  }
+  function applyAllMobileLabels(){
+    document.querySelectorAll("table").forEach(applyMobileLabels);
+  }
+  function getFilterValue(id){
+    const el = document.getElementById(id);
+    return el ? el.value : "";
+  }
+  function projectSelectHtml(current){
+    const projectNames = state.projects.map(p=>p.name).filter(Boolean);
+    const options = ["", ...projectNames];
+    if(current && !options.includes(current)) options.push(current);
+    return `<select data-field="project">${options.map(name=>{
+      const label = name || "No project";
+      return `<option value="${escapeAttr(name)}" ${name===current?"selected":""}>${escapeHtml(label)}</option>`;
+    }).join("")}</select>`;
+  }
+ 
+  function renderSnapshot(){
+    const grid = document.getElementById("snapshotGrid");
+    if(!grid) return;
+    const today = todayLocal();
+    const weekOut = new Date(today); weekOut.setDate(today.getDate()+7);
+ 
+    const pending = state.projects.filter(p=>p.status==="In Progress").slice(0,4);
+    const pendingHtml = pending.length
+      ? pending.map(p=>`<div class="snapshot-item"><span>${p.name||"(unnamed)"}</span><span class="tag prio-${p.priority}">${p.priority||"—"}</span></div>`).join("")
+      : `<div class="snapshot-item"><span style="color:var(--text-faint);font-style:italic">Nothing in progress</span></div>`;
+ 
+    const upcoming = state.events.filter(e=>{
+      if(!e.date) return false;
+      const d = parseDateStr(e.date);
+      return d && d>=today && d<=weekOut;
+    }).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+    const upcomingHtml = upcoming.length
+      ? upcoming.map(e=>`<div class="snapshot-item"><span>${e.label||e.type}</span><span class="tag" style="color:${EVENT_COLORS[e.type]||"var(--text-dim)"}">${e.date.slice(5)}</span></div>`).join("")
+      : `<div class="snapshot-item"><span style="color:var(--text-faint);font-style:italic">Nothing in the next 7 days</span></div>`;
+ 
+    const followUps = state.internships.filter(i=>{
+      if(!i.followUp) return false;
+      const d = parseDateStr(i.followUp);
+      return d && d<=today;
+    }).slice(0,4);
+    const followUpHtml = followUps.length
+      ? followUps.map(i=>`<div class="snapshot-item"><span>${i.company||"(unnamed)"}</span><span class="tag" style="color:var(--danger)">follow up</span></div>`).join("")
+      : `<div class="snapshot-item"><span style="color:var(--text-faint);font-style:italic">Nothing overdue</span></div>`;
+ 
+    grid.innerHTML = `
+      <div class="snapshot-card"><div class="snapshot-title">📁 Pending Projects</div>${pendingHtml}</div>
+      <div class="snapshot-card"><div class="snapshot-title">📅 Upcoming (7 days)</div>${upcomingHtml}</div>
+      <div class="snapshot-card"><div class="snapshot-title">⏰ Follow-ups Due</div>${followUpHtml}</div>
+    `;
+  }
+  function nextDsaTopic(){
+    return state.dsa.find(t=>!t.completed && t.importance==="High") || state.dsa.find(t=>!t.completed) || null;
+  }
+  function nextWebTopic(){
+    const ranked = WEBDEV_IDS.map(id=>({id, cat:CATEGORIES.find(c=>c.id===id), stats:moduleStats(id)}))
+      .sort((a,b)=>a.stats.pct-b.stats.pct);
+    for(const item of ranked){
+      const topic = state.modules[item.id].find(t=>!t.completed);
+      if(topic) return {module:item.cat.name, topic};
+    }
+    return null;
+  }
+  function nextPctMilestone(pct){
+    const next = Math.min(100, Math.ceil((pct+0.01)/10)*10);
+    return next < 10 ? 10 : next;
+  }
+  function renderTrackCards(){
+    const grid = document.getElementById("trackCards");
+    if(!grid) return;
+    const dsa = dsaStats();
+    const webPct = webDevAvg();
+    const proj = projectStats();
+    const readiness = readinessPct();
+    const ps = problemStats();
+    const dsaStreak = computeTrackStreaks("dsa").current;
+    const webStreak = computeTrackStreaks("webdev").current;
+    const cards = [
+      {cls:"dsa", tab:"dsa", label:"DSA", value:Math.round(dsa.pct)+"%", sub:`${dsa.done}/${dsa.total} topics · ${ps.solved} solved · ${dsaStreak}d streak`, pct:dsa.pct},
+      {cls:"web", tab:"html", label:"Web Dev", value:Math.round(webPct)+"%", sub:`${webDevModuleTotals().done}/${webDevModuleTotals().total} topics · ${webStreak}d streak`, pct:webPct},
+      {cls:"project", tab:"projects", label:"Projects", value:Math.round(proj.pct)+"%", sub:`${proj.done}/${proj.total} completed · ${state.projects.filter(p=>p.status==="In Progress").length} active`, pct:proj.pct},
+      {cls:"career", tab:"analytics", label:"Readiness", value:Math.round(readiness)+"%", sub:`Resume, GitHub, CS, DSA and projects combined`, pct:readiness},
+    ];
+    grid.innerHTML = cards.map(c=>`
+      <button class="track-card ${c.cls}" data-quick-tab="${c.tab}">
+        <div class="track-top"><span class="track-label">${c.label}</span><span class="code-chip">${c.value}</span></div>
+        <div class="track-value">${c.value}</div>
+        <div class="mini-progress"><span style="width:${Math.max(0, Math.min(100, c.pct))}%"></span></div>
+        <div class="track-sub">${c.sub}</div>
+      </button>
+    `).join("");
+  }
+  function renderTodayFocus(){
+    const list = document.getElementById("todayFocusList");
+    if(!list) return;
+    const due = dueRevisionsToday()[0];
+    const dsaTopic = nextDsaTopic();
+    const webTopic = nextWebTopic();
+    const project = state.projects.find(p=>p.status==="In Progress") || state.projects.find(p=>p.status==="Planned");
+    const items = [];
+    if(due) items.push({title:`Revise ${due.topic.name}`, meta:`DSA day ${due.day} revision is due`, tab:"dsa"});
+    if(dsaTopic) items.push({title:`DSA: ${dsaTopic.name}`, meta:`${dsaTopic.difficulty} difficulty · ${dsaTopic.importance} importance`, tab:"dsa"});
+    if(webTopic) items.push({title:`Web Dev: ${webTopic.topic.name}`, meta:`Continue ${webTopic.module}`, tab:WEBDEV_IDS.find(id=>CATEGORIES.find(c=>c.id===id).name===webTopic.module) || "html"});
+    if(project) items.push({title:`Project: ${project.name || "Untitled project"}`, meta:`${project.status || "Planned"} · ${project.priority || "No"} priority`, tab:"projects"});
+    list.innerHTML = items.slice(0,5).map(item=>`
+      <button class="focus-item" data-quick-tab="${item.tab}">
+        <span class="focus-dot"></span>
+        <span class="focus-main"><span class="focus-title">${escapeHtml(item.title)}</span><span class="focus-meta">${escapeHtml(item.meta)}</span></span>
+      </button>
+    `).join("") || `<div class="empty-note" style="margin:0">Everything is quiet for today. Add a study log to build your queue.</div>`;
+  }
+  function renderMilestones(){
+    const list = document.getElementById("milestoneList");
+    if(!list) return;
+    const dsa = dsaStats();
+    const webPct = webDevAvg();
+    const ps = problemStats();
+    const nextProblemGoal = Math.max(50, Math.ceil((ps.solved+1)/50)*50);
+    const items = [
+      {title:`DSA ${nextPctMilestone(dsa.pct)}% milestone`, meta:`Complete ${Math.max(0, Math.ceil((nextPctMilestone(dsa.pct)/100*dsa.total)-dsa.done))} more topic(s).`, tab:"dsa"},
+      {title:`Web Dev ${nextPctMilestone(webPct)}% milestone`, meta:`Focus the weakest module first for the fastest jump.`, tab:"analytics"},
+      {title:`${nextProblemGoal} solved problems`, meta:`${Math.max(0,nextProblemGoal-ps.solved)} more problem(s) to reach the next badge line.`, tab:"problems"},
+      {title:"Portfolio proof", meta:"Move one project from In Progress to Completed.", tab:"projects"},
+    ];
+    list.innerHTML = items.map(item=>`
+      <button class="milestone-item" data-quick-tab="${item.tab}">
+        <span class="focus-dot"></span>
+        <span class="milestone-main"><span class="milestone-title">${escapeHtml(item.title)}</span><span class="milestone-meta">${escapeHtml(item.meta)}</span></span>
+      </button>
+    `).join("");
+  }
+  function renderWeakAreas(){
+    const list = document.getElementById("weakAreaList");
+    if(!list) return;
+    const dsaWeak = state.dsa.filter(t=>t.confidence==="Low").slice(0,3).map(t=>({title:t.name, meta:"DSA low confidence", tab:"dsa"}));
+    const webWeak = webDevWeakStrongTopics().weak.slice(0,3).map(n=>({title:n, meta:"Web Dev low confidence", tab:"analytics"}));
+    const lowModules = moduleFocusAreas().slice(0,3).map(m=>({title:m.name, meta:`Web module is ${Math.round(m.pct)}% complete`, tab:WEBDEV_IDS.find(id=>CATEGORIES.find(c=>c.id===id).name===m.name) || "analytics"}));
+    const items = [...dsaWeak, ...webWeak, ...lowModules].slice(0,6);
+    list.innerHTML = items.length ? items.map(item=>`
+      <button class="weak-area-item" data-quick-tab="${item.tab}">
+        <span class="focus-dot"></span>
+        <span class="weak-main"><span class="weak-title">${escapeHtml(item.title)}</span><span class="weak-meta">${escapeHtml(item.meta)}</span></span>
+      </button>
+    `).join("") : `<div class="empty-note" style="margin:0">No weak areas marked yet. Use confidence fields to make this smarter.</div>`;
+  }
+ 
+  function refreshComputed(){
+    applyTheme();
+    renderHero();
+    renderBackupReminder();
+    renderTrackCards();
+    renderTodayFocus();
+    renderMilestones();
+    renderWeakAreas();
+    renderGrid();
+    renderPipeline();
+    renderStreakStats();
+    renderRevisionDue();
+    renderCalendar();
+    renderAnalytics();
+    renderWeeklyReview();
+    renderAchievements();
+    renderSnapshot();
+  }
+ 
+  function renderDsaTable(){
+    const body = document.getElementById("dsaBody");
+    body.innerHTML = "";
+    const query = getFilterValue("dsaSearch");
+    const confidence = getFilterValue("dsaConfidenceFilter");
+    const difficulty = getFilterValue("dsaDifficultyFilter");
+    state.dsa.filter(t=>
+      rowMatchesText([t.name,t.notes,t.difficulty,t.importance,t.confidence], query)
+      && (!confidence || t.confidence===confidence)
+      && (!difficulty || t.difficulty===difficulty)
+    ).forEach(t=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="topic-cell"><input type="text" data-field="name" value="${escapeAttr(t.name)}" placeholder="Topic name" style="min-width:150px;font-weight:600;background:transparent;border:1px solid transparent;color:inherit;padding:3px 4px;"/></td>
+        <td><input type="checkbox" data-field="completed" ${t.completed?"checked":""}/></td>
+        <td><input type="text" data-field="lecture" value="${escapeAttr(t.lecture)}" style="width:56px"/></td>
+        <td><input type="date" data-field="dateLearned" value="${escapeAttr(t.dateLearned)}"/></td>
+        <td class="conf-${t.confidence}">${selectHtml("confidence", ["", "Low","Medium","High"], t.confidence)}</td>
+        <td><input type="number" min="0" data-field="practiceQs" value="${t.practiceQs}"/></td>
+        <td><input type="checkbox" data-field="rev1" ${t.rev1?"checked":""}/></td>
+        <td><input type="checkbox" data-field="rev2" ${t.rev2?"checked":""}/></td>
+        <td><input type="checkbox" data-field="rev3" ${t.rev3?"checked":""}/></td>
+        <td><input type="checkbox" data-field="rev4" ${t.rev4?"checked":""}/></td>
+        <td><input type="checkbox" data-field="rev5" ${t.rev5?"checked":""}/></td>
+        <td class="diff-${t.difficulty}">${selectHtml("difficulty", ["Easy","Medium","Hard"], t.difficulty)}</td>
+        <td class="imp-${t.importance}">${selectHtml("importance", ["Low","Medium","High"], t.importance)}</td>
+        <td><input type="text" class="notes-input" data-field="notes" value="${escapeAttr(t.notes)}" placeholder="—"/></td>
+        <td><button class="del-btn" title="Remove topic">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onDsaFieldChange(t.id, el));
+        el.addEventListener("change", ()=>onDsaFieldChange(t.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteDsaTopic(t.id));
+      body.appendChild(tr);
+    });
+    updateDsaSummary();
+    applyMobileLabels(document.querySelector("#page-dsa table"));
+  }
+  function updateDsaSummary(){
+    const s = dsaStats();
+    document.getElementById("dsaSummary").textContent = `${s.done} / ${s.total} complete — ${s.pct.toFixed(1)}%`;
+  }
+  function addDsaTopic(){
+    state.dsa.push({
+      id:newId("dsa"), name:"", difficulty:"Medium", importance:"Medium",
+      completed:false, lecture:"", dateLearned:"", confidence:"", practiceQs:0,
+      rev1:false, rev2:false, rev3:false, rev4:false, rev5:false, notes:""
+    });
+    renderDsaTable();
+    refreshComputed();
+    scheduleSave();
+    const rows = document.querySelectorAll("#dsaBody tr");
+    const last = rows[rows.length-1];
+    if(last) last.querySelector('input[data-field="name"]').focus();
+  }
+  function deleteDsaTopic(id){
+    if(!confirm("Remove this topic? This can't be undone.")) return;
+    state.dsa = state.dsa.filter(t=>t.id!==id);
+    renderDsaTable();
+    refreshComputed();
+    scheduleSave();
+  }
+  function onDsaFieldChange(topicId, el){
+    const topic = state.dsa.find(t=>t.id===topicId);
+    if(!topic) return;
+    const field = el.dataset.field;
+    if(el.type === "checkbox") topic[field] = el.checked;
+    else if(el.type === "number") topic[field] = Number(el.value)||0;
+    else topic[field] = el.value;
+ 
+    if(field === "difficulty" || field === "importance"){
+      const td = el.closest("td");
+      td.className = field==="difficulty" ? "diff-"+el.value : "imp-"+el.value;
+    }
+    if(field === "confidence"){
+      el.closest("td").className = "conf-"+el.value;
+    }
+    refreshComputed();
+    updateDsaSummary();
+    scheduleSave();
+  }
+ 
+  function renderModuleTable(cat){
+    const body = document.getElementById("body-"+cat.id);
+    body.innerHTML = "";
+    const query = getFilterValue(`moduleSearch-${cat.id}`);
+    const confidence = getFilterValue(`moduleConfidence-${cat.id}`);
+    const done = getFilterValue(`moduleDone-${cat.id}`);
+    state.modules[cat.moduleKey].filter(t=>
+      rowMatchesText([t.name,t.notes,t.confidence], query)
+      && (!confidence || t.confidence===confidence)
+      && (!done || (done==="done" ? t.completed : !t.completed))
+    ).forEach(t=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="topic-cell"><input type="text" data-field="name" value="${escapeAttr(t.name)}" placeholder="Topic name" style="min-width:150px;font-weight:600;background:transparent;border:1px solid transparent;color:inherit;padding:3px 4px;"/></td>
+        <td><input type="checkbox" data-field="completed" ${t.completed?"checked":""}/></td>
+        <td><input type="checkbox" data-field="practice" ${t.practice?"checked":""}/></td>
+        <td><input type="checkbox" data-field="miniProject" ${t.miniProject?"checked":""}/></td>
+        <td><input type="checkbox" data-field="revision" ${t.revision?"checked":""}/></td>
+        <td class="conf-${t.confidence}">${selectHtml("confidence", ["", "Low","Medium","High"], t.confidence)}</td>
+        <td><input type="text" class="notes-input" data-field="notes" value="${escapeAttr(t.notes)}" placeholder="—"/></td>
+        <td><button class="del-btn" title="Remove topic">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onModuleFieldChange(cat, t.id, el));
+        el.addEventListener("change", ()=>onModuleFieldChange(cat, t.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteModuleTopic(cat, t.id));
+      body.appendChild(tr);
+    });
+    updateModuleSummary(cat);
+    applyMobileLabels(document.querySelector(`#page-${cat.id} table`));
+  }
+  function updateModuleSummary(cat){
+    const s = moduleStats(cat.moduleKey);
+    document.getElementById("summary-"+cat.id).textContent = `${s.done} / ${s.total} complete — ${s.pct.toFixed(1)}%`;
+  }
+  function addModuleTopic(cat){
+    state.modules[cat.moduleKey].push({
+      id:newId(cat.moduleKey), name:"", completed:false, practice:false, miniProject:false, revision:false, confidence:"", notes:""
+    });
+    renderModuleTable(cat);
+    refreshComputed();
+    scheduleSave();
+    const rows = document.querySelectorAll(`#body-${cat.id} tr`);
+    const last = rows[rows.length-1];
+    if(last) last.querySelector('input[data-field="name"]').focus();
+  }
+  function deleteModuleTopic(cat, id){
+    if(!confirm("Remove this topic? This can't be undone.")) return;
+    state.modules[cat.moduleKey] = state.modules[cat.moduleKey].filter(t=>t.id!==id);
+    renderModuleTable(cat);
+    refreshComputed();
+    scheduleSave();
+  }
+  function onModuleFieldChange(cat, topicId, el){
+    const arr = state.modules[cat.moduleKey];
+    const topic = arr.find(t=>t.id===topicId);
+    if(!topic) return;
+    const field = el.dataset.field;
+    if(el.type === "checkbox") topic[field] = el.checked;
+    else topic[field] = el.value;
+    if(field === "confidence"){
+      el.closest("td").className = "conf-"+el.value;
+    }
+    refreshComputed();
+    updateModuleSummary(cat);
+    scheduleSave();
+  }
+ 
+  function fullRender(){
+    refreshComputed();
+    renderDsaTable();
+    CATEGORIES.filter(c=>c.moduleKey).forEach(cat=> renderModuleTable(cat));
+    renderProblems();
+    renderDailyLog();
+    renderWebDevDailyLog();
+    renderProjects();
+    renderGithub();
+    renderResume();
+    renderPortfolio();
+    renderCorecsSubtabs();
+    renderCorecsTable();
+    renderNotes();
+    renderEvents();
+    renderChecklistPage("interviewBody", "interviewSummary", state.interview, onInterviewFieldChange);
+    renderChecklistPage("softBody", "softSummary", state.soft, onSoftFieldChange);
+    renderChecklistPage("placementBody", "placementSummary", state.placementPrep, onPlacementFieldChange);
+    renderInternships();
+    renderCertifications();
+    renderAnalytics();
+    renderAchievements();
+    renderWeeklyReview();
+    applyAllMobileLabels();
+  }
+ 
+  // ---------- Coding Problem Tracker ----------
+  function problemStats(){
+    const list = state.problems;
+    const total = list.length;
+    const easy = list.filter(p=>p.difficulty==="Easy").length;
+    const medium = list.filter(p=>p.difficulty==="Medium").length;
+    const hard = list.filter(p=>p.difficulty==="Hard").length;
+    const solved = list.filter(p=>p.solved).length;
+    const acceptance = total ? (solved/total*100) : 0;
+    const times = list.map(p=>Number(p.timeTaken)||0).filter(t=>t>0);
+    const avgTime = times.length ? (times.reduce((a,b)=>a+b,0)/times.length) : 0;
+    const now = new Date();
+    const startOfWeek = new Date(now); startOfWeek.setDate(now.getDate()-now.getDay()); startOfWeek.setHours(0,0,0,0);
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const thisWeek = list.filter(p=>p.date && new Date(p.date) >= startOfWeek).length;
+    const thisMonth = list.filter(p=>p.date && new Date(p.date) >= startOfMonth).length;
+    return {total, easy, medium, hard, solved, acceptance, avgTime, thisWeek, thisMonth};
+  }
+  function weeklyBuckets(weeks){
+    const buckets = [];
+    const now = new Date();
+    for(let i=weeks-1;i>=0;i--){
+      const end = new Date(now); end.setDate(now.getDate()-i*7);
+      const start = new Date(end); start.setDate(end.getDate()-6);
+      const count = state.problems.filter(p=>{
+        if(!p.date) return false;
+        const d = new Date(p.date);
+        return d>=start && d<=end;
+      }).length;
+      buckets.push({label:(start.getMonth()+1)+"/"+start.getDate(), count});
+    }
+    return buckets;
+  }
+  function addProblem(){
+    state.problems.unshift({ id:newId("p"), date:fmtDateLocal(todayLocal()), platform:"", problemName:"", difficulty:"", topic:"",
+      timeTaken:"", solved:false, hintUsed:false, optimalLearned:false, revisionRequired:false, bookmark:false, link:"" });
+    renderProblems();
+    scheduleSave();
+    const first = document.querySelector('#problemsBody tr input[data-field="problemName"]');
+    if(first) first.focus();
+  }
+  function deleteProblem(id){
+    state.problems = state.problems.filter(p=>p.id!==id);
+    renderProblems();
+    scheduleSave();
+  }
+  function onProblemFieldChange(id, el){
+    const p = state.problems.find(x=>x.id===id);
+    if(!p) return;
+    const field = el.dataset.field;
+    p[field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    renderProblemsStatsOnly();
+    scheduleSave();
+  }
+  function renderProblemsStatsOnly(){
+    const s = problemStats();
+    document.getElementById("problemsSummary").textContent = `${s.total} problems logged`;
+    document.getElementById("problemsStats").innerHTML = [
+      ["Total", s.total], ["Easy", s.easy], ["Medium", s.medium], ["Hard", s.hard],
+      ["Solved", s.acceptance.toFixed(0)+"%"], ["Avg Time", Math.round(s.avgTime)+"m"],
+      ["This Week", s.thisWeek], ["This Month", s.thisMonth],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    const wrap = document.getElementById("weeklyChart");
+    const buckets = weeklyBuckets(8);
+    const max = Math.max(1, ...buckets.map(b=>b.count));
+    wrap.innerHTML = buckets.map(b=>`
+      <div class="bar-col"><div class="bv" style="height:${(b.count/max*100)}%"></div><div class="bl">${b.label}</div></div>
+    `).join("");
+  }
+  function renderProblems(){
+    const body = document.getElementById("problemsBody");
+    body.innerHTML = "";
+    const query = getFilterValue("problemsSearch");
+    const difficulty = getFilterValue("problemsDifficultyFilter");
+    const solvedFilter = getFilterValue("problemsSolvedFilter");
+    state.problems.filter(p=>
+      rowMatchesText([p.problemName,p.topic,p.platform,p.difficulty,p.link], query)
+      && (!difficulty || p.difficulty===difficulty)
+      && (!solvedFilter || (solvedFilter==="solved" ? p.solved : !p.solved))
+    ).forEach(p=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" data-field="date" value="${escapeAttr(p.date)}"/></td>
+        <td><input type="text" data-field="platform" list="platformOptions" value="${escapeAttr(p.platform)}" placeholder="e.g. LeetCode" style="min-width:150px"/></td>
+        <td><input type="text" data-field="problemName" value="${escapeAttr(p.problemName)}" style="min-width:220px"/></td>
+        <td>${selectHtml("difficulty", ["","Easy","Medium","Hard"], p.difficulty)}</td>
+        <td><input type="text" data-field="topic" list="topicOptions" value="${escapeAttr(p.topic)}" style="min-width:180px"/></td>
+        <td><input type="number" min="0" data-field="timeTaken" value="${escapeAttr(p.timeTaken)}" style="width:80px"/></td>
+        <td><input type="checkbox" data-field="solved" ${p.solved?"checked":""}/></td>
+        <td><input type="checkbox" data-field="hintUsed" ${p.hintUsed?"checked":""}/></td>
+        <td><input type="checkbox" data-field="optimalLearned" ${p.optimalLearned?"checked":""}/></td>
+        <td><input type="checkbox" data-field="revisionRequired" ${p.revisionRequired?"checked":""}/></td>
+        <td><input type="checkbox" data-field="bookmark" ${p.bookmark?"checked":""}/></td>
+        <td><input type="text" data-field="link" value="${escapeAttr(p.link)}" placeholder="url" style="min-width:200px"/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onProblemFieldChange(p.id, el));
+        el.addEventListener("change", ()=>onProblemFieldChange(p.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteProblem(p.id));
+      body.appendChild(tr);
+    });
+    renderProblemsStatsOnly();
+    applyMobileLabels(document.querySelector("#page-problems table"));
+  }
+ 
+  // ---------- Daily DSA Log ----------
+  function dailyLogStats(){
+    const list = state.dailyLog;
+    const totalHours = list.reduce((a,d)=>a+(Number(d.hours)||0),0);
+    const totalProblems = list.reduce((a,d)=>a+(Number(d.problemsSolved)||0),0);
+    return {entries:list.length, totalHours, totalProblems};
+  }
+  function addDailyEntry(){
+    state.dailyLog.unshift({ id:newId("d"), date:fmtDateLocal(todayLocal()), lecture:"", topic:"", hours:"", problemsSolved:"",
+      platform:"", confidence:"", mistakes:"", learning:"", nextTarget:"" });
+    renderDailyLog();
+    scheduleSave();
+    const first = document.querySelector('#dailyLogBody tr input[data-field="topic"]');
+    if(first) first.focus();
+  }
+  function deleteDailyEntry(id){
+    state.dailyLog = state.dailyLog.filter(d=>d.id!==id);
+    renderDailyLog();
+    scheduleSave();
+  }
+  function onDailyFieldChange(id, el){
+    const d = state.dailyLog.find(x=>x.id===id);
+    if(!d) return;
+    const field = el.dataset.field;
+    d[field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    renderDailyLogStatsOnly();
+    scheduleSave();
+  }
+  function renderDailyLogStatsOnly(){
+    const s = dailyLogStats();
+    document.getElementById("dailyLogSummary").textContent = `${s.entries} entries logged`;
+    document.getElementById("dailyLogStats").innerHTML = [
+      ["Days Logged", s.entries], ["Total Hours", s.totalHours], ["Problems (log)", s.totalProblems],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  }
+  function renderDailyLog(){
+    const body = document.getElementById("dailyLogBody");
+    body.innerHTML = "";
+    state.dailyLog.forEach(d=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" data-field="date" value="${escapeAttr(d.date)}"/></td>
+        <td><input type="text" data-field="lecture" value="${escapeAttr(d.lecture)}" style="width:70px"/></td>
+        <td><input type="text" data-field="topic" list="topicOptions" value="${escapeAttr(d.topic)}" style="min-width:170px"/></td>
+        <td><input type="number" min="0" step="0.5" data-field="hours" value="${escapeAttr(d.hours)}" style="width:64px"/></td>
+        <td><input type="number" min="0" data-field="problemsSolved" value="${escapeAttr(d.problemsSolved)}" style="width:64px"/></td>
+        <td><input type="text" data-field="platform" list="platformOptions" value="${escapeAttr(d.platform)}" placeholder="e.g. LeetCode" style="min-width:150px"/></td>
+        <td>${selectHtml("confidence", ["","Low","Medium","High"], d.confidence)}</td>
+        <td><input type="text" class="notes-input" data-field="mistakes" value="${escapeAttr(d.mistakes)}" style="min-width:180px"/></td>
+        <td><input type="text" class="notes-input" data-field="learning" value="${escapeAttr(d.learning)}" style="min-width:180px"/></td>
+        <td><input type="text" class="notes-input" data-field="nextTarget" value="${escapeAttr(d.nextTarget)}" style="min-width:180px"/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onDailyFieldChange(d.id, el));
+        el.addEventListener("change", ()=>onDailyFieldChange(d.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteDailyEntry(d.id));
+      body.appendChild(tr);
+    });
+    renderDailyLogStatsOnly();
+    applyMobileLabels(document.querySelector("#page-dailylog table"));
+  }
+
+  // ---------- Daily Web Dev Log ----------
+  function webDevDailyLogStats(){
+    const list = state.webDevDailyLog;
+    const totalHours = list.reduce((a,d)=>a+(Number(d.hours)||0),0);
+    const projectDays = list.filter(d=>d.project && String(d.project).trim()!=="").length;
+    const uniqueProjects = new Set(list.map(d=>d.project).filter(Boolean)).size;
+    return {entries:list.length, totalHours, projectDays, uniqueProjects};
+  }
+  function addWebDevDailyEntry(){
+    state.webDevDailyLog.unshift({ id:newId("wd"), date:fmtDateLocal(todayLocal()), lecture:"", topic:"", hours:"",
+      project:"", confidence:"", mistakes:"", learning:"", nextTarget:"" });
+    renderWebDevDailyLog();
+    scheduleSave();
+    const first = document.querySelector('#webDevDailyLogBody tr input[data-field="topic"]');
+    if(first) first.focus();
+  }
+  function deleteWebDevDailyEntry(id){
+    state.webDevDailyLog = state.webDevDailyLog.filter(d=>d.id!==id);
+    renderWebDevDailyLog();
+    scheduleSave();
+  }
+  function onWebDevDailyFieldChange(id, el){
+    const d = state.webDevDailyLog.find(x=>x.id===id);
+    if(!d) return;
+    d[el.dataset.field] = el.value;
+    refreshComputed();
+    renderWebDevDailyLogStatsOnly();
+    scheduleSave();
+  }
+  function renderWebDevDailyLogStatsOnly(){
+    const s = webDevDailyLogStats();
+    document.getElementById("webDevDailyLogSummary").textContent = `${s.entries} entries logged`;
+    document.getElementById("webDevDailyLogStats").innerHTML = [
+      ["Days Logged", s.entries], ["Total Hours", s.totalHours], ["Project Days", s.projectDays], ["Projects", s.uniqueProjects],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  }
+  function renderWebDevDailyLog(){
+    const body = document.getElementById("webDevDailyLogBody");
+    body.innerHTML = "";
+    state.webDevDailyLog.forEach(d=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" data-field="date" value="${escapeAttr(d.date)}"/></td>
+        <td><input type="text" data-field="lecture" value="${escapeAttr(d.lecture)}" style="width:70px"/></td>
+        <td><input type="text" data-field="topic" list="webDevTopicOptions" value="${escapeAttr(d.topic)}" style="min-width:190px"/></td>
+        <td><input type="number" min="0" step="0.5" data-field="hours" value="${escapeAttr(d.hours)}" style="width:64px"/></td>
+        <td>${projectSelectHtml(d.project)}</td>
+        <td>${selectHtml("confidence", ["","Low","Medium","High"], d.confidence)}</td>
+        <td><input type="text" class="notes-input" data-field="mistakes" value="${escapeAttr(d.mistakes)}" style="min-width:180px"/></td>
+        <td><input type="text" class="notes-input" data-field="learning" value="${escapeAttr(d.learning)}" style="min-width:180px"/></td>
+        <td><input type="text" class="notes-input" data-field="nextTarget" value="${escapeAttr(d.nextTarget)}" style="min-width:180px"/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onWebDevDailyFieldChange(d.id, el));
+        el.addEventListener("change", ()=>onWebDevDailyFieldChange(d.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteWebDevDailyEntry(d.id));
+      body.appendChild(tr);
+    });
+    renderWebDevDailyLogStatsOnly();
+    applyMobileLabels(document.querySelector("#page-webdevdailylog table"));
+  }
+ 
+  // ---------- Projects Dashboard ----------
+  function addProject(){
+    state.projects.unshift({ id:newId("proj"), name:"", category:"", difficulty:"", status:"", githubLink:"",
+      liveLink:"", technologies:"", startDate:"", completionDate:"", timeInvested:"", learning:"", improvements:"", priority:"", rating:"" });
+    renderProjects();
+    renderWebDevDailyLog();
+    scheduleSave();
+  }
+  function deleteProject(id){ state.projects = state.projects.filter(p=>p.id!==id); renderProjects(); renderWebDevDailyLog(); scheduleSave(); }
+  function onProjectFieldChange(id, el){
+    const p = state.projects.find(x=>x.id===id);
+    if(!p) return;
+    p[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    if(el.dataset.field === "priority"){
+      el.closest("td").className = "prio-"+el.value;
+    }
+    refreshComputed();
+    renderProjectsStatsOnly();
+    renderWebDevDailyLog();
+    scheduleSave();
+  }
+  function renderProjectsStatsOnly(){
+    const list = state.projects;
+    const s = projectStats();
+    document.getElementById("projectsSummary").textContent = `${list.length} projects`;
+    const inProgress = list.filter(p=>p.status==="In Progress").length;
+    const planned = list.filter(p=>p.status==="Planned").length;
+    const ratings = list.map(p=>Number(p.rating)||0).filter(r=>r>0);
+    const avgRating = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length) : 0;
+    document.getElementById("projectsStats").innerHTML = [
+      ["Total", list.length], ["Completed", s.done], ["In Progress", inProgress], ["Planned", planned],
+      ["Avg Rating", avgRating? avgRating.toFixed(1)+"★" : "—"],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  }
+  function renderProjects(){
+    const body = document.getElementById("projectsBody");
+    body.innerHTML = "";
+    const query = getFilterValue("projectsSearch");
+    const status = getFilterValue("projectsStatusFilter");
+    const priority = getFilterValue("projectsPriorityFilter");
+    state.projects.filter(p=>
+      rowMatchesText([p.name,p.category,p.technologies,p.learning,p.improvements,p.status,p.priority], query)
+      && (!status || p.status===status)
+      && (!priority || p.priority===priority)
+    ).forEach(p=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" data-field="name" value="${escapeAttr(p.name)}" style="min-width:120px;font-weight:600"/></td>
+        <td><input type="text" data-field="category" value="${escapeAttr(p.category)}" style="width:90px"/></td>
+        <td>${selectHtml("difficulty", ["","Easy","Medium","Hard"], p.difficulty)}</td>
+        <td>${selectHtml("status", ["", ...PROJECT_STATUS], p.status)}</td>
+        <td><input type="text" data-field="githubLink" value="${escapeAttr(p.githubLink)}" placeholder="url" style="min-width:90px"/></td>
+        <td><input type="text" data-field="liveLink" value="${escapeAttr(p.liveLink)}" placeholder="url" style="min-width:90px"/></td>
+        <td><input type="text" data-field="technologies" value="${escapeAttr(p.technologies)}" style="min-width:120px"/></td>
+        <td><input type="date" data-field="startDate" value="${escapeAttr(p.startDate)}"/></td>
+        <td><input type="date" data-field="completionDate" value="${escapeAttr(p.completionDate)}"/></td>
+        <td><input type="number" min="0" data-field="timeInvested" value="${escapeAttr(p.timeInvested)}" style="width:60px"/></td>
+        <td><input type="text" class="notes-input" data-field="learning" value="${escapeAttr(p.learning)}"/></td>
+        <td><input type="text" class="notes-input" data-field="improvements" value="${escapeAttr(p.improvements)}"/></td>
+        <td class="prio-${p.priority}">${selectHtml("priority", ["","Low","Medium","High"], p.priority)}</td>
+        <td><input type="number" min="0" max="5" data-field="rating" value="${escapeAttr(p.rating)}" style="width:44px"/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onProjectFieldChange(p.id, el));
+        el.addEventListener("change", ()=>onProjectFieldChange(p.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteProject(p.id));
+      body.appendChild(tr);
+    });
+    renderProjectsStatsOnly();
+    applyMobileLabels(document.querySelector("#page-projects table"));
+  }
+ 
+  // ---------- GitHub Dashboard ----------
+  function addRepo(){
+    state.githubRepos.unshift({ id:newId("repo"), repository:"", language:"", stars:0, commits:0, issues:0,
+      status:"", lastUpdated:"", readme:false, liveDemo:false, contribution:"" });
+    renderGithub();
+    scheduleSave();
+  }
+  function deleteRepo(id){ state.githubRepos = state.githubRepos.filter(r=>r.id!==id); renderGithub(); scheduleSave(); }
+  function onRepoFieldChange(id, el){
+    const r = state.githubRepos.find(x=>x.id===id);
+    if(!r) return;
+    const field = el.dataset.field;
+    if(el.type==="checkbox") r[field] = el.checked;
+    else if(field==="stars"||field==="commits"||field==="issues") r[field] = Number(el.value)||0;
+    else r[field] = el.value;
+    refreshComputed();
+    renderGithubStatsOnly();
+    scheduleSave();
+  }
+  function renderGithubStatsOnly(){
+    const list = state.githubRepos;
+    const s = githubStats();
+    document.getElementById("githubSummary").textContent = `${list.length} repos`;
+    const totalStars = list.reduce((a,r)=>a+(Number(r.stars)||0),0);
+    const totalCommits = list.reduce((a,r)=>a+(Number(r.commits)||0),0);
+    document.getElementById("githubStats").innerHTML = [
+      ["Repos", list.length], ["Total Stars", totalStars], ["Total Commits", totalCommits],
+      ["Avg Polish", Math.round(s.pct)+"%"],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  }
+  function renderGithub(){
+    const body = document.getElementById("githubBody");
+    body.innerHTML = "";
+    state.githubRepos.forEach(r=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" data-field="repository" value="${escapeAttr(r.repository)}" style="min-width:120px;font-weight:600"/></td>
+        <td><input type="text" data-field="language" value="${escapeAttr(r.language)}" style="width:90px"/></td>
+        <td><input type="number" min="0" data-field="stars" value="${r.stars}" style="width:56px"/></td>
+        <td><input type="number" min="0" data-field="commits" value="${r.commits}" style="width:56px"/></td>
+        <td><input type="number" min="0" data-field="issues" value="${r.issues}" style="width:56px"/></td>
+        <td>${selectHtml("status", ["", ...REPO_STATUS], r.status)}</td>
+        <td><input type="date" data-field="lastUpdated" value="${escapeAttr(r.lastUpdated)}"/></td>
+        <td><input type="checkbox" data-field="readme" ${r.readme?"checked":""}/></td>
+        <td><input type="checkbox" data-field="liveDemo" ${r.liveDemo?"checked":""}/></td>
+        <td><input type="text" class="notes-input" data-field="contribution" value="${escapeAttr(r.contribution)}"/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onRepoFieldChange(r.id, el));
+        el.addEventListener("change", ()=>onRepoFieldChange(r.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteRepo(r.id));
+      body.appendChild(tr);
+    });
+    renderGithubStatsOnly();
+  }
+ 
+  // ---------- Resume Tracker ----------
+  function addResumeVersion(){
+    state.resume.unshift({ id:newId("res"), version:"", lastUpdated:"", projectsAdded:false, skillsAdded:false,
+      certificationsAdded:false, reviewStatus:"" });
+    renderResume();
+    scheduleSave();
+  }
+  function deleteResumeVersion(id){ state.resume = state.resume.filter(r=>r.id!==id); renderResume(); scheduleSave(); }
+  function onResumeFieldChange(id, el){
+    const r = state.resume.find(x=>x.id===id);
+    if(!r) return;
+    r[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    renderResumeStatsOnly();
+    scheduleSave();
+  }
+  function renderResumeStatsOnly(){
+    const s = resumeStats();
+    document.getElementById("resumeSummary").textContent = `${state.resume.length} versions`;
+    document.getElementById("resumeStats").innerHTML = [
+      ["Versions", state.resume.length],
+      ["Latest", s.latest ? (s.latest.version||"—") : "—"],
+      ["Review Status", s.latest ? (s.latest.reviewStatus||"—") : "—"],
+      ["Readiness", Math.round(s.pct)+"%"],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+  }
+  function renderResume(){
+    const body = document.getElementById("resumeBody");
+    body.innerHTML = "";
+    state.resume.forEach(r=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" data-field="version" value="${escapeAttr(r.version)}" style="width:70px;font-weight:600"/></td>
+        <td><input type="date" data-field="lastUpdated" value="${escapeAttr(r.lastUpdated)}"/></td>
+        <td><input type="checkbox" data-field="projectsAdded" ${r.projectsAdded?"checked":""}/></td>
+        <td><input type="checkbox" data-field="skillsAdded" ${r.skillsAdded?"checked":""}/></td>
+        <td><input type="checkbox" data-field="certificationsAdded" ${r.certificationsAdded?"checked":""}/></td>
+        <td>${selectHtml("reviewStatus", ["", ...REVIEW_STATUS], r.reviewStatus)}</td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onResumeFieldChange(r.id, el));
+        el.addEventListener("change", ()=>onResumeFieldChange(r.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteResumeVersion(r.id));
+      body.appendChild(tr);
+    });
+    renderResumeStatsOnly();
+  }
+ 
+  // ---------- Portfolio Checklist ----------
+  function onPortfolioFieldChange(id, el){
+    const item = state.portfolio.find(x=>x.id===id);
+    if(!item) return;
+    item[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    updatePortfolioSummary();
+    scheduleSave();
+  }
+  function updatePortfolioSummary(){
+    const s = portfolioStats();
+    document.getElementById("portfolioSummary").textContent = `${s.done} / ${s.total} complete — ${s.pct.toFixed(1)}%`;
+  }
+  function renderPortfolio(){
+    const body = document.getElementById("portfolioBody");
+    body.innerHTML = "";
+    state.portfolio.forEach(item=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="topic-cell">${item.name}</td>
+        <td><input type="checkbox" data-field="completed" ${item.completed?"checked":""}/></td>
+        <td><input type="text" class="notes-input" data-field="notes" value="${escapeAttr(item.notes)}" placeholder="—"/></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onPortfolioFieldChange(item.id, el));
+        el.addEventListener("change", ()=>onPortfolioFieldChange(item.id, el));
+      });
+      body.appendChild(tr);
+    });
+    updatePortfolioSummary();
+  }
+ 
+  // ---------- Core CS Subjects (with internal sub-tabs) ----------
+  let activeCorecsSubject = "dbms";
+  function switchCorecsSubject(id){
+    activeCorecsSubject = id;
+    renderCorecsSubtabs();
+    renderCorecsTable();
+  }
+  function renderCorecsSubtabs(){
+    const wrap = document.getElementById("corecsSubtabs");
+    wrap.innerHTML = "";
+    CORECS_SUBJECTS.forEach(s=>{
+      const st = corecsSubjectStats(s.id);
+      const btn = document.createElement("button");
+      btn.className = "subtab" + (s.id===activeCorecsSubject ? " active" : "");
+      btn.innerHTML = `${s.name} <span class="pct">${Math.round(st.pct)}%</span>`;
+      btn.onclick = ()=>switchCorecsSubject(s.id);
+      wrap.appendChild(btn);
+    });
+    const agg = corecsAggStats();
+    document.getElementById("corecsSummary").textContent = `${Math.round(agg.pct)}% avg across 7 subjects`;
+  }
+  function onCorecsFieldChange(subjectId, topicId, el){
+    const arr = state.corecs[subjectId];
+    const topic = arr.find(t=>t.id===topicId);
+    if(!topic) return;
+    const field = el.dataset.field;
+    topic[field] = el.type==="checkbox" ? el.checked : el.value;
+    if(field === "confidence"){
+      el.closest("td").className = "conf-"+el.value;
+    }
+    refreshComputed();
+    renderCorecsSubtabs();
+    scheduleSave();
+  }
+  function addCorecsTopic(subjectId){
+    state.corecs[subjectId].push({
+      id:newId(subjectId), name:"", completed:false, practice:false, revision:false, confidence:"", notes:""
+    });
+    renderCorecsTable();
+    refreshComputed();
+    renderCorecsSubtabs();
+    scheduleSave();
+    const rows = document.querySelectorAll("#corecsBody tr");
+    const last = rows[rows.length-1];
+    if(last) last.querySelector('input[data-field="name"]').focus();
+  }
+  function deleteCorecsTopic(subjectId, id){
+    if(!confirm("Remove this topic? This can't be undone.")) return;
+    state.corecs[subjectId] = state.corecs[subjectId].filter(t=>t.id!==id);
+    renderCorecsTable();
+    refreshComputed();
+    renderCorecsSubtabs();
+    scheduleSave();
+  }
+  function renderCorecsTable(){
+    const body = document.getElementById("corecsBody");
+    body.innerHTML = "";
+    state.corecs[activeCorecsSubject].forEach(t=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="topic-cell"><input type="text" data-field="name" value="${escapeAttr(t.name)}" placeholder="Topic name" style="min-width:150px;font-weight:600;background:transparent;border:1px solid transparent;color:inherit;padding:3px 4px;"/></td>
+        <td><input type="checkbox" data-field="completed" ${t.completed?"checked":""}/></td>
+        <td><input type="checkbox" data-field="practice" ${t.practice?"checked":""}/></td>
+        <td><input type="checkbox" data-field="revision" ${t.revision?"checked":""}/></td>
+        <td class="conf-${t.confidence}">${selectHtml("confidence", ["", "Low","Medium","High"], t.confidence)}</td>
+        <td><input type="text" class="notes-input" data-field="notes" value="${escapeAttr(t.notes)}" placeholder="—"/></td>
+        <td><button class="del-btn" title="Remove topic">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onCorecsFieldChange(activeCorecsSubject, t.id, el));
+        el.addEventListener("change", ()=>onCorecsFieldChange(activeCorecsSubject, t.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteCorecsTopic(activeCorecsSubject, t.id));
+      body.appendChild(tr);
+    });
+  }
+ 
+  // ---------- Notes Index ----------
+  function addNote(){
+    state.notes.unshift({ id:newId("note"), notebook:"", topic:"", location:"", lastUpdated:"", revision:false });
+    renderNotes();
+    scheduleSave();
+  }
+  function deleteNote(id){ state.notes = state.notes.filter(n=>n.id!==id); renderNotes(); scheduleSave(); }
+  function onNoteFieldChange(id, el){
+    const n = state.notes.find(x=>x.id===id);
+    if(!n) return;
+    n[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    document.getElementById("notesSummary").textContent = `${state.notes.length} entries`;
+    scheduleSave();
+  }
+  function renderNotes(){
+    const body = document.getElementById("notesBody");
+    body.innerHTML = "";
+    state.notes.forEach(n=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" data-field="notebook" value="${escapeAttr(n.notebook)}" style="min-width:110px"/></td>
+        <td><input type="text" data-field="topic" list="topicOptions" value="${escapeAttr(n.topic)}" style="min-width:110px"/></td>
+        <td><input type="text" data-field="location" value="${escapeAttr(n.location)}" style="min-width:140px" placeholder="page, folder, or url"/></td>
+        <td><input type="date" data-field="lastUpdated" value="${escapeAttr(n.lastUpdated)}"/></td>
+        <td><input type="checkbox" data-field="revision" ${n.revision?"checked":""}/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onNoteFieldChange(n.id, el));
+        el.addEventListener("change", ()=>onNoteFieldChange(n.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteNote(n.id));
+      body.appendChild(tr);
+    });
+    document.getElementById("notesSummary").textContent = `${state.notes.length} entries`;
+  }
+ 
+  // ---------- Generic checklist pages (Interview Prep, Soft Skills, Placement Prep) ----------
+  function renderChecklistPage(bodyId, summaryId, arr, onChange){
+    const body = document.getElementById(bodyId);
+    if(!body) return;
+    body.innerHTML = "";
+    arr.forEach(item=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="topic-cell">${item.name}</td>
+        <td><input type="checkbox" data-field="completed" ${item.completed?"checked":""}/></td>
+        <td><input type="text" class="notes-input" data-field="notes" value="${escapeAttr(item.notes)}" placeholder="—"/></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onChange(item.id, el));
+        el.addEventListener("change", ()=>onChange(item.id, el));
+      });
+      body.appendChild(tr);
+    });
+    const s = checklistStats(arr);
+    const summaryEl = document.getElementById(summaryId);
+    if(summaryEl) summaryEl.textContent = `${s.done} / ${s.total} complete — ${s.pct.toFixed(1)}%`;
+  }
+  function onInterviewFieldChange(id, el){
+    const item = state.interview.find(x=>x.id===id);
+    if(!item) return;
+    item[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    renderChecklistPage("interviewBody","interviewSummary", state.interview, onInterviewFieldChange);
+    scheduleSave();
+  }
+  function onSoftFieldChange(id, el){
+    const item = state.soft.find(x=>x.id===id);
+    if(!item) return;
+    item[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    renderChecklistPage("softBody","softSummary", state.soft, onSoftFieldChange);
+    scheduleSave();
+  }
+  function onPlacementFieldChange(id, el){
+    const item = state.placementPrep.find(x=>x.id===id);
+    if(!item) return;
+    item[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    refreshComputed();
+    renderChecklistPage("placementBody","placementSummary", state.placementPrep, onPlacementFieldChange);
+    scheduleSave();
+  }
+ 
+  // ---------- Internship Tracker ----------
+  function internshipStats(){
+    const list = state.internships;
+    const total = list.length;
+    const offers = list.filter(i=>i.status==="Offer" || i.result==="Selected").length;
+    const active = list.filter(i=>["Applied","OA","Interview"].includes(i.status)).length;
+    return {total, offers, active};
+  }
+  function addInternship(){
+    state.internships.unshift({ id:newId("intern"), company:"", role:"", appliedDate:"", status:"",
+      resumeSent:false, oa:false, interview:false, result:"", notes:"", followUp:"", priority:"" });
+    renderInternships();
+    scheduleSave();
+  }
+  function deleteInternship(id){ state.internships = state.internships.filter(i=>i.id!==id); renderInternships(); scheduleSave(); }
+  function onInternshipFieldChange(id, el){
+    const i = state.internships.find(x=>x.id===id);
+    if(!i) return;
+    i[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    if(el.dataset.field === "priority"){
+      el.closest("td").className = "prio-"+el.value;
+    }
+    refreshComputed();
+    renderInternshipsStatsOnly();
+    scheduleSave();
+  }
+  function renderInternshipsStatsOnly(){
+    const s = internshipStats();
+    const summaryEl = document.getElementById("internshipsSummary");
+    if(summaryEl) summaryEl.textContent = `${s.total} applications`;
+    const stats = document.getElementById("internshipsStats");
+    if(stats){
+      stats.innerHTML = [
+        ["Total", s.total], ["Active", s.active], ["Offers", s.offers],
+      ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    }
+  }
+  function renderInternships(){
+    const body = document.getElementById("internshipsBody");
+    if(!body) return;
+    body.innerHTML = "";
+    state.internships.forEach(i=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" data-field="company" value="${escapeAttr(i.company)}" style="min-width:110px;font-weight:600"/></td>
+        <td><input type="text" data-field="role" value="${escapeAttr(i.role)}" style="min-width:100px"/></td>
+        <td><input type="date" data-field="appliedDate" value="${escapeAttr(i.appliedDate)}"/></td>
+        <td>${selectHtml("status", ["", ...INTERNSHIP_STATUS], i.status)}</td>
+        <td><input type="checkbox" data-field="resumeSent" ${i.resumeSent?"checked":""}/></td>
+        <td><input type="checkbox" data-field="oa" ${i.oa?"checked":""}/></td>
+        <td><input type="checkbox" data-field="interview" ${i.interview?"checked":""}/></td>
+        <td>${selectHtml("result", ["", ...INTERNSHIP_RESULT], i.result)}</td>
+        <td><input type="text" class="notes-input" data-field="notes" value="${escapeAttr(i.notes)}"/></td>
+        <td><input type="date" data-field="followUp" value="${escapeAttr(i.followUp)}"/></td>
+        <td class="prio-${i.priority}">${selectHtml("priority", ["","Low","Medium","High"], i.priority)}</td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onInternshipFieldChange(i.id, el));
+        el.addEventListener("change", ()=>onInternshipFieldChange(i.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteInternship(i.id));
+      body.appendChild(tr);
+    });
+    renderInternshipsStatsOnly();
+  }
+ 
+  // ---------- Certifications ----------
+  function addCertification(){
+    state.certifications.unshift({ id:newId("cert"), certificate:"", platform:"", date:"", link:"", linkedin:false, resume:false });
+    renderCertifications();
+    scheduleSave();
+  }
+  function deleteCertification(id){ state.certifications = state.certifications.filter(c=>c.id!==id); renderCertifications(); scheduleSave(); }
+  function onCertFieldChange(id, el){
+    const c = state.certifications.find(x=>x.id===id);
+    if(!c) return;
+    c[el.dataset.field] = el.type==="checkbox" ? el.checked : el.value;
+    renderCertsStatsOnly();
+    scheduleSave();
+  }
+  function renderCertsStatsOnly(){
+    const list = state.certifications;
+    const summaryEl = document.getElementById("certsSummary");
+    if(summaryEl) summaryEl.textContent = `${list.length} certifications`;
+    const stats = document.getElementById("certsStats");
+    if(stats){
+      stats.innerHTML = [
+        ["Total", list.length],
+        ["On LinkedIn", list.filter(c=>c.linkedin).length],
+        ["On Resume", list.filter(c=>c.resume).length],
+      ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    }
+  }
+  function renderCertifications(){
+    const body = document.getElementById("certsBody");
+    if(!body) return;
+    body.innerHTML = "";
+    state.certifications.forEach(c=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" data-field="certificate" value="${escapeAttr(c.certificate)}" style="min-width:150px;font-weight:600"/></td>
+        <td><input type="text" data-field="platform" value="${escapeAttr(c.platform)}" style="min-width:100px"/></td>
+        <td><input type="date" data-field="date" value="${escapeAttr(c.date)}"/></td>
+        <td><input type="text" data-field="link" value="${escapeAttr(c.link)}" placeholder="url" style="min-width:120px"/></td>
+        <td><input type="checkbox" data-field="linkedin" ${c.linkedin?"checked":""}/></td>
+        <td><input type="checkbox" data-field="resume" ${c.resume?"checked":""}/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onCertFieldChange(c.id, el));
+        el.addEventListener("change", ()=>onCertFieldChange(c.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteCertification(c.id));
+      body.appendChild(tr);
+    });
+    renderCertsStatsOnly();
+  }
+  function startOfWeekLocal(){
+    const d = todayLocal();
+    d.setDate(d.getDate()-d.getDay());
+    return d;
+  }
+  function allDailyLogs(){
+    return [...state.dailyLog, ...state.webDevDailyLog];
+  }
+  function hoursInRange(logs, start, end){
+    return logs.filter(d=>{
+      if(!d.date) return false;
+      const dt = parseDateStr(d.date);
+      return dt && dt >= start && (!end || dt < end);
+    }).reduce((a,d)=>a+(Number(d.hours)||0),0);
+  }
+  function trendMarkup(current, previous){
+    if(previous===0 && current===0) return `<span class="trend-flat">-> no data yet</span>`;
+    if(previous===0) return `<span class="trend-up">▲ new activity</span>`;
+    const change = ((current-previous)/previous*100);
+    if(change>5) return `<span class="trend-up">▲ +${change.toFixed(0)}%</span>`;
+    if(change<-5) return `<span class="trend-down">▼ ${change.toFixed(0)}%</span>`;
+    return `<span class="trend-flat">-> flat</span>`;
+  }
+  function dsaAnalyticsStats(){
+    const sow = startOfWeekLocal();
+    const hoursWeek = hoursInRange(state.dailyLog, sow);
+    const problemsWeek = state.problems.filter(p=>p.date && parseDateStr(p.date)>=sow && p.solved).length;
+    const topicsWeek = state.dsa.filter(t=>t.completed && t.dateLearned && parseDateStr(t.dateLearned)>=sow).length;
+    const revisionsTotal = state.dsa.reduce((a,t)=>a + REVISION_INTERVALS.filter(iv=>t[iv.field]).length, 0);
+    return {hoursWeek, problemsWeek, topicsWeek, revisionsTotal};
+  }
+  function webDevModuleTotals(){
+    return WEBDEV_IDS.reduce((acc,id)=>{
+      const st = moduleStats(id);
+      acc.total += st.total;
+      acc.done += st.done;
+      return acc;
+    }, {total:0, done:0});
+  }
+  function webDevAnalyticsStats(){
+    const sow = startOfWeekLocal();
+    const hoursWeek = hoursInRange(state.webDevDailyLog, sow);
+    const projectsWeek = state.projects.filter(p=>p.completionDate && parseDateStr(p.completionDate)>=sow).length;
+    const activeProjects = state.projects.filter(p=>p.status==="In Progress").length;
+    const loggedDaysWeek = new Set(state.webDevDailyLog.filter(d=>d.date && parseDateStr(d.date)>=sow).map(d=>d.date)).size;
+    const moduleTotals = webDevModuleTotals();
+    return {hoursWeek, projectsWeek, activeProjects, loggedDaysWeek, moduleTotals};
+  }
+  function hoursPerDay(days, logs){
+    const source = logs || allDailyLogs();
+    const today = todayLocal();
+    const series = [];
+    for(let i=days-1;i>=0;i--){
+      const d = new Date(today); d.setDate(today.getDate()-i);
+      const ds = fmtDateLocal(d);
+      const hours = source.filter(e=>e.date===ds).reduce((a,e)=>a+(Number(e.hours)||0),0);
+      series.push({label:(d.getMonth()+1)+"/"+d.getDate(), value:hours});
+    }
+    return series;
+  }
+  function cumulativeLearningSeries(days){
+    const today = todayLocal();
+    const start = new Date(today); start.setDate(start.getDate()-(days-1));
+    const learnedDates = state.dsa.filter(t=>t.dateLearned).map(t=>parseDateStr(t.dateLearned)).filter(Boolean).sort((a,b)=>a-b);
+    const series = [];
+    let cum = 0, idx = 0;
+    for(let i=0;i<days;i++){
+      const d = new Date(start); d.setDate(start.getDate()+i);
+      while(idx < learnedDates.length && learnedDates[idx] <= d){ cum++; idx++; }
+      series.push({label:(d.getMonth()+1)+"/"+d.getDate(), value:cum});
+    }
+    return series;
+  }
+  function weeklyActivityBuckets(weeks){
+    const today = todayLocal();
+    const buckets = [];
+    for(let i=weeks-1;i>=0;i--){
+      const end = new Date(today); end.setDate(today.getDate()-i*7);
+      const start = new Date(end); start.setDate(end.getDate()-6);
+      const hours = allDailyLogs().filter(d=>{ if(!d.date) return false; const dt=parseDateStr(d.date); return dt>=start && dt<=end; }).reduce((a,d)=>a+(Number(d.hours)||0),0);
+      const probs = state.problems.filter(p=>{ if(!p.date) return false; const dt=parseDateStr(p.date); return dt>=start && dt<=end; }).length;
+      buckets.push({label:(start.getMonth()+1)+"/"+start.getDate(), hours, probs, score: hours + probs*0.5});
+    }
+    return buckets;
+  }
+  function weakStrongTopics(){
+    const weak = state.dsa.filter(t=>t.confidence==="Low").map(t=>t.name);
+    const strong = state.dsa.filter(t=>t.confidence==="High" && t.completed).map(t=>t.name);
+    return {weak, strong};
+  }
+  function webDevWeakStrongTopics(){
+    const weak = [];
+    const strong = [];
+    WEBDEV_IDS.forEach(id=>{
+      const cat = CATEGORIES.find(c=>c.id===id);
+      state.modules[id].forEach(t=>{
+        const label = `${cat.name}: ${t.name}`;
+        if(t.confidence==="Low") weak.push(label);
+        if(t.confidence==="High" && t.completed) strong.push(label);
+      });
+    });
+    return {weak, strong};
+  }
+  function webDevModuleProgressSeries(){
+    return WEBDEV_IDS.map(id=>{
+      const cat = CATEGORIES.find(c=>c.id===id);
+      return {label:cat.code, value:Math.round(moduleStats(id).pct)};
+    });
+  }
+  function moduleFocusAreas(){
+    return WEBDEV_IDS.map(id=>{
+      const cat = CATEGORIES.find(c=>c.id===id);
+      return {name:cat.name, pct:moduleStats(id).pct};
+    }).filter(m=>m.pct<70).sort((a,b)=>a.pct-b.pct).slice(0,6);
+  }
+  function projectStatusCounts(){
+    const completed = state.projects.filter(p=>p.status==="Completed").length;
+    const inProgress = state.projects.filter(p=>p.status==="In Progress").length;
+    const planned = state.projects.filter(p=>p.status==="Planned").length;
+    const other = Math.max(0, state.projects.length - completed - inProgress - planned);
+    return {completed, inProgress, planned, other};
+  }
+  function monthWindow(offset){
+    const now = new Date();
+    return {
+      start:new Date(now.getFullYear(), now.getMonth()+offset, 1),
+      end:new Date(now.getFullYear(), now.getMonth()+offset+1, 1)
+    };
+  }
+  function monthHours(logs, offset){
+    const w = monthWindow(offset);
+    return hoursInRange(logs, w.start, w.end);
+  }
+  function dsaMonthlyStats(){
+    const current = monthWindow(0);
+    const previousHours = monthHours(state.dailyLog, -1);
+    const currentHours = monthHours(state.dailyLog, 0);
+    const problemsMonth = state.problems.filter(p=>p.date && parseDateStr(p.date)>=current.start && parseDateStr(p.date)<current.end && p.solved).length;
+    const topicsMonth = state.dsa.filter(t=>t.dateLearned && parseDateStr(t.dateLearned)>=current.start && parseDateStr(t.dateLearned)<current.end && t.completed).length;
+    return {currentHours, previousHours, problemsMonth, topicsMonth};
+  }
+  function webDevMonthlyStats(){
+    const current = monthWindow(0);
+    const previousHours = monthHours(state.webDevDailyLog, -1);
+    const currentHours = monthHours(state.webDevDailyLog, 0);
+    const projectsMonth = state.projects.filter(p=>p.completionDate && parseDateStr(p.completionDate)>=current.start && parseDateStr(p.completionDate)<current.end).length;
+    return {currentHours, previousHours, projectsMonth};
+  }
+  function generateDsaSuggestions(){
+    const tips = [];
+    const dsa = dsaStats();
+    const probs = problemStats();
+    const streaks = computeTrackStreaks("dsa");
+    const weak = state.dsa.filter(t=>t.confidence==="Low").length;
+    const dsaWeek = dsaAnalyticsStats();
+    if(streaks.current===0) tips.push("Your study streak is at zero - log a DSA session or solved problem to restart it.");
+    if(dsaWeek.hoursWeek===0) tips.push("No DSA study hours logged this week - add one DSA Log entry so the analytics can track your rhythm.");
+    if(dsa.pct < 30) tips.push("DSA completion is still under 30% - try to lock in a couple more topics this week.");
+    if(probs.hard===0 && probs.total>0) tips.push("You haven't logged any Hard problems yet - mix in a few to stretch beyond your comfort zone.");
+    if(weak>0) tips.push(`${weak} DSA topic${weak>1?"s are":" is"} marked Low confidence - schedule a revision pass for ${weak>1?"them":"it"}.`);
+    if(dsaWeek.topicsWeek===0) tips.push("No DSA topic was completed this week - pick one small topic and finish it end to end.");
+    if(tips.length===0) tips.push("DSA is moving well - keep problems, concepts, and revision balanced.");
+    return tips.slice(0,4);
+  }
+  function generateWebDevSuggestions(){
+    const tips = [];
+    const stats = webDevAnalyticsStats();
+    const zeroWebDev = WEBDEV_IDS.filter(id=>categoryPct(CATEGORIES.find(c=>c.id===id))===0);
+    const weak = webDevWeakStrongTopics().weak.length;
+    const webAvgPct = webDevAvg();
+    const streaks = computeTrackStreaks("webdev");
+    if(stats.hoursWeek===0) tips.push("No Web Dev hours logged this week - add a Web Dev Log entry to keep it separate from DSA.");
+    if(streaks.current===0) tips.push("Your Web Dev streak is at zero - log a small build session to restart it.");
+    if(zeroWebDev.length>0 && zeroWebDev.length<8) tips.push(`${zeroWebDev.length} Web Dev module${zeroWebDev.length>1?"s":""} untouched - even 15 minutes on one moves the needle.`);
+    if(webAvgPct < 40) tips.push("Web Dev module average is below 40% - focus on one core module before spreading out.");
+    if(stats.activeProjects===0) tips.push("No project is marked In Progress - choose one build so practice turns into portfolio proof.");
+    if(weak>0) tips.push(`${weak} Web Dev topic${weak>1?"s are":" is"} marked Low confidence - revisit those before adding new stack pieces.`);
+    if(tips.length===0) tips.push("Web Dev is looking steady - keep shipping project work and revising weak topics.");
+    return tips.slice(0,4);
+  }
+  function renderPieChart(pieId, legendId, segments, emptyText){
+    const total = segments.reduce((a,s)=>a+s.value,0);
+    const pieEl = document.getElementById(pieId);
+    const legendEl = document.getElementById(legendId);
+    if(!pieEl) return;
+    if(total===0){
+      pieEl.innerHTML = `<div class="empty-note" style="margin:0">${emptyText || "No problems logged yet."}</div>`;
+      if(legendEl) legendEl.innerHTML = "";
+      return;
+    }
+    const r=50, cx=60, cy=60, circumf=2*Math.PI*r;
+    let offset=0;
+    const circles = segments.filter(s=>s.value>0).map(s=>{
+      const frac = s.value/total;
+      const dash = frac*circumf;
+      const c = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${dash} ${circumf-dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      offset += dash;
+      return c;
+    }).join("");
+    pieEl.innerHTML = `<svg width="120" height="120" viewBox="0 0 120 120">${circles}<circle cx="${cx}" cy="${cy}" r="32" fill="var(--surface)"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="${'ui-monospace'}" font-size="14" fill="#EDEDF6" font-weight="700">${total}</text></svg>`;
+    if(legendEl){
+      legendEl.innerHTML = segments.map(s=>`<div class="legend-item"><span class="legend-dot" style="background:${s.color}"></span>${s.label} (${s.value})</div>`).join("");
+    }
+  }
+  function renderBarSeries(containerId, series){
+    const el = document.getElementById(containerId);
+    if(!el) return;
+    const max = Math.max(1, ...series.map(s=>s.value));
+    el.innerHTML = series.map(s=>`
+      <div class="bar-col"><div class="bv" style="height:${(s.value/max*100)}%"></div><div class="bl">${s.label}</div></div>
+    `).join("");
+  }
+  function renderLineSeries(containerId, series){
+    const el = document.getElementById(containerId);
+    if(!el) return;
+    const w=680, h=130, pad=24;
+    const max = Math.max(1, ...series.map(p=>p.value));
+    const stepX = series.length>1 ? (w-2*pad)/(series.length-1) : 0;
+    const coords = series.map((p,i)=>{
+      const x = pad + i*stepX;
+      const y = h-pad-(p.value/max)*(h-2*pad);
+      return {x,y};
+    });
+    const poly = coords.map(c=>`${c.x},${c.y}`).join(" ");
+    const dots = coords.map(c=>`<circle cx="${c.x}" cy="${c.y}" r="2.5" fill="${CHART_COLORS.accent}"/>`).join("");
+    const labelStep = Math.ceil(series.length/7);
+    const labels = series.map((p,i)=> i%labelStep===0 ? `<text x="${coords[i].x}" y="${h-4}" font-size="8.5" fill="${CHART_COLORS.textFaint}" text-anchor="middle" font-family="ui-monospace">${p.label}</text>` : "").join("");
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none">
+      <polyline points="${poly}" fill="none" stroke="${CHART_COLORS.accent}" stroke-width="2.5"/>
+      ${dots}${labels}
+    </svg>`;
+  }
+  function renderAnalytics(){
+    if(!document.getElementById("dsaWeeklyStats")) return;
+
+    const dsaWeek = dsaAnalyticsStats();
+    const dsaSt = dsaStats();
+    document.getElementById("dsaWeeklyStats").innerHTML = [
+      ["DSA Hours (wk)", dsaWeek.hoursWeek], ["Problems (wk)", dsaWeek.problemsWeek],
+      ["Topics (wk)", dsaWeek.topicsWeek], ["DSA Complete", `${dsaSt.done}/${dsaSt.total}`],
+      ["Revisions Done", dsaWeek.revisionsTotal+" (all-time)"], ["DSA Streak", computeTrackStreaks("dsa").current+"d"],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+ 
+    const ps = problemStats();
+    renderPieChart("dsaProblemPieChart","dsaProblemPieLegend", [
+      {label:"Easy", value:ps.easy, color:CHART_COLORS.success},
+      {label:"Medium", value:ps.medium, color:CHART_COLORS.warn},
+      {label:"Hard", value:ps.hard, color:CHART_COLORS.danger},
+    ]);
+    renderBarSeries("dsaHoursBarChart", hoursPerDay(7, state.dailyLog));
+    renderLineSeries("dsaLineChart", cumulativeLearningSeries(14));
+ 
+    const dsaMonth = dsaMonthlyStats();
+    document.getElementById("dsaMonthlyStats").innerHTML = [
+      ["DSA Hours (mo)", dsaMonth.currentHours], ["Problems (mo)", dsaMonth.problemsMonth],
+      ["Topics (mo)", dsaMonth.topicsMonth],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("")
+      + `<div class="stat-tile"><div class="n" style="font-size:15px">${trendMarkup(dsaMonth.currentHours, dsaMonth.previousHours)}</div><div class="l">DSA Trend</div></div>`;
+ 
+    const ws = weakStrongTopics();
+    document.getElementById("dsaStrongTopicsList").innerHTML = ws.strong.length
+      ? ws.strong.map(n=>`<span class="tag strong">${n}</span>`).join("")
+      : `<span class="tag">None yet</span>`;
+    document.getElementById("dsaWeakTopicsList").innerHTML = ws.weak.length
+      ? ws.weak.map(n=>`<span class="tag weak">${n}</span>`).join("")
+      : `<span class="tag">None yet</span>`;
+ 
+    document.getElementById("dsaSuggestionsList").innerHTML = generateDsaSuggestions().map(t=>`<li>${t}</li>`).join("");
+
+    const webWeek = webDevAnalyticsStats();
+    const webAvgPct = Math.round(webDevAvg());
+    document.getElementById("webDevWeeklyStats").innerHTML = [
+      ["Web Hours (wk)", webWeek.hoursWeek], ["Logged Days (wk)", webWeek.loggedDaysWeek],
+      ["Projects Done (wk)", webWeek.projectsWeek], ["Active Projects", webWeek.activeProjects],
+      ["Module Topics", `${webWeek.moduleTotals.done}/${webWeek.moduleTotals.total}`], ["Web Avg", webAvgPct+"%"],
+      ["Web Streak", computeTrackStreaks("webdev").current+"d"],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+    renderBarSeries("webDevHoursBarChart", hoursPerDay(7, state.webDevDailyLog));
+    renderBarSeries("webDevModuleProgressChart", webDevModuleProgressSeries());
+
+    const projectStatus = projectStatusCounts();
+    renderPieChart("webDevProjectPieChart","webDevProjectPieLegend", [
+      {label:"Completed", value:projectStatus.completed, color:CHART_COLORS.success},
+      {label:"In Progress", value:projectStatus.inProgress, color:CHART_COLORS.info},
+      {label:"Planned", value:projectStatus.planned, color:CHART_COLORS.textFaint},
+      {label:"Other", value:projectStatus.other, color:CHART_COLORS.purple},
+    ], "No projects logged yet.");
+
+    const focusAreas = moduleFocusAreas();
+    document.getElementById("webDevFocusList").innerHTML = focusAreas.length
+      ? focusAreas.map(m=>`<span class="tag">${m.name} ${Math.round(m.pct)}%</span>`).join("")
+      : `<span class="tag strong">All Web Dev modules are at least 70%</span>`;
+
+    const webMonth = webDevMonthlyStats();
+    document.getElementById("webDevMonthlyStats").innerHTML = [
+      ["Web Hours (mo)", webMonth.currentHours], ["Projects Done (mo)", webMonth.projectsMonth],
+      ["Module Avg", webAvgPct+"%"],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("")
+      + `<div class="stat-tile"><div class="n" style="font-size:15px">${trendMarkup(webMonth.currentHours, webMonth.previousHours)}</div><div class="l">Web Dev Trend</div></div>`;
+
+    const webTopics = webDevWeakStrongTopics();
+    document.getElementById("webDevStrongTopicsList").innerHTML = webTopics.strong.length
+      ? webTopics.strong.slice(0,12).map(n=>`<span class="tag strong">${n}</span>`).join("") + (webTopics.strong.length>12 ? `<span class="tag">+${webTopics.strong.length-12} more</span>` : "")
+      : `<span class="tag">None yet</span>`;
+    document.getElementById("webDevWeakTopicsList").innerHTML = webTopics.weak.length
+      ? webTopics.weak.slice(0,12).map(n=>`<span class="tag weak">${n}</span>`).join("") + (webTopics.weak.length>12 ? `<span class="tag">+${webTopics.weak.length-12} more</span>` : "")
+      : `<span class="tag">None yet</span>`;
+
+    document.getElementById("webDevSuggestionsList").innerHTML = generateWebDevSuggestions().map(t=>`<li>${t}</li>`).join("");
+  }
+  function renderWeeklyReview(){
+    if(!document.getElementById("weeklyReviewStats")) return;
+    const sow = startOfWeekLocal();
+    const today = todayLocal();
+    const dsaWeek = dsaAnalyticsStats();
+    const webWeek = webDevAnalyticsStats();
+    const completedProjects = state.projects.filter(p=>p.completionDate && parseDateStr(p.completionDate)>=sow).length;
+    const totalHours = dsaWeek.hoursWeek + webWeek.hoursWeek;
+    const dsaTopic = nextDsaTopic();
+    const webTopic = nextWebTopic();
+    const weakDsa = state.dsa.filter(t=>t.confidence==="Low").length;
+    const weakWeb = webDevWeakStrongTopics().weak.length;
+    document.getElementById("weeklyReviewSummary").textContent =
+      `${fmtDateLocal(sow)} to ${fmtDateLocal(today)}`;
+    document.getElementById("weeklyReviewHeadline").textContent =
+      totalHours>0 ? `${totalHours} study hour${totalHours===1?"":"s"} logged this week` : "No study hours logged this week yet";
+    document.getElementById("weeklyReviewCopy").textContent =
+      dsaWeek.hoursWeek >= webWeek.hoursWeek
+        ? "DSA had the stronger logged focus this week. Check Web Dev if it needs a catch-up block."
+        : "Web Dev had the stronger logged focus this week. Check DSA revision so concepts do not go cold.";
+    document.getElementById("weeklyReviewStats").innerHTML = [
+      ["DSA Hours", dsaWeek.hoursWeek], ["Web Dev Hours", webWeek.hoursWeek],
+      ["Problems Solved", dsaWeek.problemsWeek], ["Projects Done", completedProjects],
+      ["DSA Topics", dsaWeek.topicsWeek], ["Web Days", webWeek.loggedDaysWeek],
+      ["Weak DSA", weakDsa], ["Weak Web", weakWeb],
+    ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    const wins = [];
+    if(dsaWeek.hoursWeek>0) wins.push(`DSA received ${dsaWeek.hoursWeek} hour${dsaWeek.hoursWeek===1?"":"s"} of logged effort.`);
+    if(webWeek.hoursWeek>0) wins.push(`Web Dev received ${webWeek.hoursWeek} hour${webWeek.hoursWeek===1?"":"s"} of logged effort.`);
+    if(dsaWeek.problemsWeek>0) wins.push(`${dsaWeek.problemsWeek} solved problem${dsaWeek.problemsWeek===1?"":"s"} added this week.`);
+    if(completedProjects>0) wins.push(`${completedProjects} project${completedProjects===1?"":"s"} completed this week.`);
+    if(wins.length===0) wins.push("No weekly wins logged yet. Add one DSA or Web Dev session to start the review.");
+    document.getElementById("weeklyWinsList").innerHTML = wins.slice(0,5).map(t=>`<li>${escapeHtml(t)}</li>`).join("");
+    const focus = [];
+    if(dsaTopic) focus.push(`DSA: finish or revise ${dsaTopic.name}.`);
+    if(webTopic) focus.push(`Web Dev: continue ${webTopic.module} - ${webTopic.topic.name}.`);
+    if(weakDsa>0) focus.push(`Review ${weakDsa} low-confidence DSA topic${weakDsa===1?"":"s"}.`);
+    if(weakWeb>0) focus.push(`Review ${weakWeb} low-confidence Web Dev topic${weakWeb===1?"":"s"}.`);
+    if(webWeek.activeProjects===0) focus.push("Choose one project to mark In Progress and build against.");
+    document.getElementById("nextWeekFocusList").innerHTML = focus.slice(0,6).map(t=>`<li>${escapeHtml(t)}</li>`).join("");
+  }
+ 
+  // ---------- Achievements ----------
+  function computeAchievements(){
+    const dsaLectures = state.dsa.filter(t=>t.lecture && String(t.lecture).trim()!=="").length;
+    const dailyLectures = state.dailyLog.filter(d=>d.lecture && String(d.lecture).trim()!=="").length;
+    const webDevLectures = state.webDevDailyLog.filter(d=>d.lecture && String(d.lecture).trim()!=="").length;
+    const totalLectures = dsaLectures + dailyLectures + webDevLectures;
+    const solved = state.problems.filter(p=>p.solved).length;
+    const firstProject = state.projects.some(p=>p.status==="Completed");
+    const firstReact = state.projects.some(p=>p.status==="Completed" && (p.technologies||"").toLowerCase().includes("react"));
+    const firstInternship = state.internships.some(i=>i.result==="Selected" || i.status==="Offer");
+    const totalCommits = state.githubRepos.reduce((a,r)=>a+(Number(r.commits)||0),0);
+    const streaks = computeStreaks();
+    return [
+      {icon:"🎬", name:"First Lecture", desc:"Log your first lecture", unlocked: totalLectures>=1},
+      {icon:"📼", name:"10 Lectures", desc:"Log 10 lectures", unlocked: totalLectures>=10},
+      {icon:"💯", name:"100 Problems", desc:"Solve 100 problems", unlocked: solved>=100},
+      {icon:"🏅", name:"250 Problems", desc:"Solve 250 problems", unlocked: solved>=250},
+      {icon:"🏆", name:"500 Problems", desc:"Solve 500 problems", unlocked: solved>=500},
+      {icon:"🛠️", name:"First Project", desc:"Complete your first project", unlocked: firstProject},
+      {icon:"⚛️", name:"First React Project", desc:"Complete a project using React", unlocked: firstReact},
+      {icon:"💼", name:"First Internship", desc:"Land your first internship", unlocked: firstInternship},
+      {icon:"🐙", name:"GitHub 100 Commits", desc:"Reach 100 commits across repos", unlocked: totalCommits>=100},
+      {icon:"🔥", name:"30-Day Streak", desc:"Study 30 days in a row", unlocked: streaks.best>=30},
+      {icon:"🌟", name:"100-Day Streak", desc:"Study 100 days in a row", unlocked: streaks.best>=100},
+    ];
+  }
+  function renderAchievements(){
+    const grid = document.getElementById("badgeGrid");
+    if(!grid) return;
+    const badges = computeAchievements();
+    grid.innerHTML = badges.map(b=>`
+      <div class="badge-card ${b.unlocked?"unlocked":""}">
+        <div class="badge-icon">${b.icon}</div>
+        <div class="badge-name">${b.name}</div>
+        <div class="badge-desc">${b.desc}</div>
+        <div class="badge-status">${b.unlocked?"Unlocked":"Locked"}</div>
+      </div>
+    `).join("");
+    const unlockedCount = badges.filter(b=>b.unlocked).length;
+    const summaryEl = document.getElementById("achievementsSummary");
+    if(summaryEl) summaryEl.textContent = `${unlockedCount} / ${badges.length} unlocked`;
+  }
+ 
+  // ---------- Streak stats + Revision Due (dashboard widgets) ----------
+  function renderStreakStats(){
+    const s = computeStreaks();
+    document.getElementById("streakValue").textContent = "🔥 " + s.current + (s.current===1 ? " day" : " days");
+    const strip = document.getElementById("streakStats");
+    if(strip){
+      strip.innerHTML = [
+        ["🔥 Current", s.current+" days"], ["Best", s.best+" days"],
+        ["This Month", s.monthCount+" days"], ["This Year", s.yearCount+" days"],
+      ].map(([l,n])=>`<div class="stat-tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+    }
+  }
+  function onRevisionQuickCheck(topicId, field, checked){
+    const t = state.dsa.find(x=>x.id===topicId);
+    if(!t) return;
+    t[field] = checked;
+    refreshComputed();
+    renderDsaTable();
+    scheduleSave();
+  }
+  function renderRevisionDue(){
+    const wrap = document.getElementById("revisionList");
+    if(!wrap) return;
+    const due = dueRevisionsToday();
+    if(due.length===0){
+      wrap.innerHTML = `<div class="empty-note">Nothing due for revision today. Complete DSA topics with a Date Learned to start building your revision schedule.</div>`;
+      return;
+    }
+    wrap.innerHTML = due.map(item=>`
+      <div class="revision-row">
+        <span class="rev-topic">${item.topic.name}</span>
+        <span class="rev-day">Day ${item.day} revision due</span>
+        <label class="rev-check"><input type="checkbox" data-topic="${item.topic.id}" data-field="${item.field}"/> Mark done</label>
+      </div>
+    `).join("");
+    wrap.querySelectorAll("input[type=checkbox]").forEach(el=>{
+      el.addEventListener("change", ()=> onRevisionQuickCheck(el.dataset.topic, el.dataset.field, el.checked));
+    });
+  }
+ 
+  // ---------- Calendar ----------
+  let calendarViewDate = new Date();
+  calendarViewDate.setDate(1);
+  function shiftCalendarMonth(delta){
+    calendarViewDate.setMonth(calendarViewDate.getMonth()+delta);
+    renderCalendar();
+  }
+  function renderCalendar(){
+    const titleEl = document.getElementById("calTitle");
+    if(!titleEl) return;
+    const year = calendarViewDate.getFullYear();
+    const month = calendarViewDate.getMonth();
+    titleEl.textContent = calendarViewDate.toLocaleString(undefined, {month:"long", year:"numeric"});
+ 
+    const studyDates = studyDatesSet();
+    const startWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const today = todayLocal();
+    const dueToday = dueRevisionsToday().length > 0;
+ 
+    const grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+    ["S","M","T","W","T","F","S"].forEach(d=>{
+      const el = document.createElement("div"); el.className = "cal-dow"; el.textContent = d; grid.appendChild(el);
+    });
+    for(let i=0;i<startWeekday;i++){
+      const el = document.createElement("div"); el.className = "cal-cell empty"; grid.appendChild(el);
+    }
+    for(let day=1; day<=daysInMonth; day++){
+      const cellDate = new Date(year, month, day);
+      const dateStr = fmtDateLocal(cellDate);
+      const isToday = cellDate.getTime() === today.getTime();
+      const isPast = cellDate < today;
+      const dots = [];
+      if(studyDates.has(dateStr)) dots.push("Study");
+      else if(isPast) dots.push("Missed");
+      if(state.projects.some(p=>p.startDate===dateStr || p.completionDate===dateStr)) dots.push("Project");
+      if(isToday && dueToday) dots.push("Revision");
+      state.events.filter(e=>e.date===dateStr).forEach(e=> dots.push(e.type));
+ 
+      const cell = document.createElement("div");
+      cell.className = "cal-cell" + (isToday ? " today" : "");
+      cell.innerHTML = `<span class="cal-daynum">${day}</span><div class="cal-dots">${
+        dots.map(t=>`<span class="cal-dot" style="background:${EVENT_COLORS[t] || "var(--text-faint)"}" title="${t}"></span>`).join("")
+      }</div>`;
+      grid.appendChild(cell);
+    }
+    const legend = document.getElementById("calLegend");
+    if(legend){
+      legend.innerHTML = Object.keys(EVENT_COLORS).map(t=>
+        `<div class="legend-item"><span class="legend-dot" style="background:${EVENT_COLORS[t]}"></span>${t}</div>`
+      ).join("");
+    }
+  }
+ 
+  // ---------- Calendar Events ----------
+  function addEvent(){
+    state.events.unshift({ id:newId("evt"), date:"", type:"Contest", label:"" });
+    renderEvents();
+    scheduleSave();
+  }
+  function deleteEvent(id){ state.events = state.events.filter(e=>e.id!==id); renderEvents(); scheduleSave(); }
+  function onEventFieldChange(id, el){
+    const e = state.events.find(x=>x.id===id);
+    if(!e) return;
+    e[el.dataset.field] = el.value;
+    renderCalendar();
+    scheduleSave();
+  }
+  function renderEvents(){
+    const body = document.getElementById("eventsBody");
+    if(!body) return;
+    body.innerHTML = "";
+    state.events.forEach(e=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="date" data-field="date" value="${escapeAttr(e.date)}"/></td>
+        <td>${selectHtml("type", EVENT_TYPES, e.type)}</td>
+        <td><input type="text" class="notes-input" data-field="label" value="${escapeAttr(e.label)}" placeholder="e.g. Codeforces Round"/></td>
+        <td><button class="del-btn" title="Delete row">✕</button></td>
+      `;
+      tr.querySelectorAll("[data-field]").forEach(el=>{
+        el.addEventListener("input", ()=>onEventFieldChange(e.id, el));
+        el.addEventListener("change", ()=>onEventFieldChange(e.id, el));
+      });
+      tr.querySelector(".del-btn").addEventListener("click", ()=>deleteEvent(e.id));
+      body.appendChild(tr);
+    });
+    renderCalendar();
+  }
+ 
+  function wireProfileFields(){
+    ["Phase","Semester","Focus"].forEach(key=>{
+      const el = document.getElementById("field"+key);
+      el.addEventListener("input", ()=>{
+        state.profile[key.toLowerCase()] = el.value;
+        scheduleSave();
+      });
+    });
+  }
+ 
+  function wireReset(){
+    document.getElementById("resetBtn").addEventListener("click", async ()=>{
+      if(!confirm("Reset all progress on this dashboard? This can't be undone.")) return;
+      state = defaultState();
+      fullRender();
+      if(storageIsAvailable()){
+        try{ await storage.set(STORAGE_KEY, JSON.stringify(state), false); }catch(e){ console.error(e); }
+      }
+    });
+  }
+ 
+  function exportBackup(){
+    state.settings = state.settings || {};
+    state.settings.lastBackupAt = fmtDateLocal(todayLocal());
+    renderBackupReminder();
+    scheduleSave();
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "career-dashboard-backup-" + fmtDateLocal(new Date()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+  function importBackupFile(file){
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      try{
+        const parsed = JSON.parse(e.target.result);
+        pendingImportState = ensureShape(parsed);
+        showImportPreview(pendingImportState);
+      }catch(err){
+        alert("Couldn't read that file — make sure it's a Career Dashboard backup JSON exported from this same dashboard.");
+        console.error("import failed", err);
+      }
+    };
+    reader.readAsText(file);
+  }
+  function importPreviewRows(nextState){
+    const moduleTopics = Object.values(nextState.modules || {}).reduce((a,arr)=>a+(Array.isArray(arr)?arr.length:0),0);
+    const coreTopics = Object.values(nextState.corecs || {}).reduce((a,arr)=>a+(Array.isArray(arr)?arr.length:0),0);
+    return [
+      ["DSA Topics", nextState.dsa.length],
+      ["DSA Logs", nextState.dailyLog.length],
+      ["Web Dev Logs", nextState.webDevDailyLog.length],
+      ["Web Module Topics", moduleTopics],
+      ["Problems", nextState.problems.length],
+      ["Projects", nextState.projects.length],
+      ["GitHub Repos", nextState.githubRepos.length],
+      ["Core CS Topics", coreTopics],
+      ["Internships", nextState.internships.length],
+      ["Certifications", nextState.certifications.length],
+      ["Theme", nextState.settings.theme || "dark"],
+      ["Last Backup", nextState.settings.lastBackupAt || "unknown"],
+    ];
+  }
+  function showImportPreview(nextState){
+    const modal = document.getElementById("importPreviewModal");
+    const summary = document.getElementById("importPreviewSummary");
+    summary.innerHTML = importPreviewRows(nextState).map(([l,n])=>
+      `<div class="stat-tile"><div class="n">${escapeHtml(n)}</div><div class="l">${escapeHtml(l)}</div></div>`
+    ).join("");
+    modal.hidden = false;
+  }
+  function hideImportPreview(){
+    pendingImportState = null;
+    document.getElementById("importPreviewModal").hidden = true;
+  }
+  function confirmImport(){
+    if(!pendingImportState) return;
+    state = pendingImportState;
+    pendingImportState = null;
+    document.getElementById("importPreviewModal").hidden = true;
+    fullRender();
+    doSaveNow();
+    setSaveIndicator("backup imported ✓", null);
+  }
+  function wireBackup(){
+    document.getElementById("exportBtn").addEventListener("click", exportBackup);
+    document.getElementById("importBtn").addEventListener("click", ()=> document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", (e)=>{
+      if(e.target.files[0]) importBackupFile(e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("confirmImportBtn").addEventListener("click", confirmImport);
+    document.getElementById("cancelImportBtn").addEventListener("click", hideImportPreview);
+    document.getElementById("cancelImportX").addEventListener("click", hideImportPreview);
+  }
+ 
+  function wireLogButtons(){
+    document.getElementById("addProblemBtn").addEventListener("click", addProblem);
+    document.getElementById("addDailyBtn").addEventListener("click", addDailyEntry);
+    document.getElementById("addWebDevDailyBtn").addEventListener("click", addWebDevDailyEntry);
+    document.getElementById("addProjectBtn").addEventListener("click", addProject);
+    document.getElementById("addRepoBtn").addEventListener("click", addRepo);
+    document.getElementById("addResumeBtn").addEventListener("click", addResumeVersion);
+    document.getElementById("addNoteBtn").addEventListener("click", addNote);
+    document.getElementById("addEventBtn").addEventListener("click", addEvent);
+    document.getElementById("calPrev").addEventListener("click", ()=>shiftCalendarMonth(-1));
+    document.getElementById("calNext").addEventListener("click", ()=>shiftCalendarMonth(1));
+    document.getElementById("addInternshipBtn").addEventListener("click", addInternship);
+    document.getElementById("addCertBtn").addEventListener("click", addCertification);
+    document.getElementById("addDsaTopicBtn").addEventListener("click", addDsaTopic);
+    document.getElementById("addCorecsTopicBtn").addEventListener("click", ()=>addCorecsTopic(activeCorecsSubject));
+  }
+  function wireTheme(){
+    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+  }
+  function wireQuickActions(){
+    document.addEventListener("click", (e)=>{
+      const tabTarget = e.target.closest("[data-quick-tab]");
+      if(tabTarget){
+        switchTab(tabTarget.dataset.quickTab);
+        return;
+      }
+      const actionTarget = e.target.closest("[data-quick-action]");
+      if(!actionTarget) return;
+      const action = actionTarget.dataset.quickAction;
+      if(action==="add-dsa-log"){ switchTab("dailylog"); addDailyEntry(); }
+      if(action==="add-web-log"){ switchTab("webdevdailylog"); addWebDevDailyEntry(); }
+      if(action==="add-problem"){ switchTab("problems"); addProblem(); }
+      if(action==="add-project"){ switchTab("projects"); addProject(); }
+    });
+  }
+  function wireFilters(){
+    ["dsaSearch","dsaConfidenceFilter","dsaDifficultyFilter"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.addEventListener("input", renderDsaTable);
+      if(el) el.addEventListener("change", renderDsaTable);
+    });
+    ["problemsSearch","problemsDifficultyFilter","problemsSolvedFilter"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.addEventListener("input", renderProblems);
+      if(el) el.addEventListener("change", renderProblems);
+    });
+    ["projectsSearch","projectsStatusFilter","projectsPriorityFilter"].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.addEventListener("input", renderProjects);
+      if(el) el.addEventListener("change", renderProjects);
+    });
+    document.querySelectorAll("[data-module-filter]").forEach(el=>{
+      const cat = CATEGORIES.find(c=>c.id===el.dataset.moduleFilter);
+      if(!cat) return;
+      el.addEventListener("input", ()=>renderModuleTable(cat));
+      el.addEventListener("change", ()=>renderModuleTable(cat));
+    });
+  }
+ 
+  function populateTopicOptions(){
+    const dl = document.getElementById("topicOptions");
+    dl.innerHTML = TOPIC_OPTIONS.map(t=>`<option value="${t}"></option>`).join("");
+    const wdl = document.getElementById("webDevTopicOptions");
+    if(wdl) wdl.innerHTML = WEBDEV_TOPIC_OPTIONS.map(t=>`<option value="${escapeAttr(t)}"></option>`).join("");
+    const pl = document.getElementById("platformOptions");
+    if(pl) pl.innerHTML = PLATFORMS.map(p=>`<option value="${p}"></option>`).join("");
+  }
+ 
+  async function init(){
+    const loaded = storageIsAvailable() ? await loadState() : { data:null, error:null };
+    state = ensureShape(loaded.data);
+    buildTabs();
+    buildModulePages();
+    populateTopicOptions();
+    wireProfileFields();
+    wireTheme();
+    wireReset();
+    wireBackup();
+    wireLogButtons();
+    wireQuickActions();
+    wireFilters();
+    fullRender();
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("app").style.display = "block";
+ 
+    const banner = document.getElementById("loadErrorBanner");
+    if(storageBackend === "local"){
+      if(banner){
+        banner.style.display = "block";
+        banner.style.background = "var(--accent-dim)";
+        banner.style.color = "var(--accent)";
+        banner.innerHTML = "ℹ Claude's own autosave isn't available in this view, so this dashboard is saving to <b>this browser's local storage</b> instead — it'll persist as long as you keep reopening this same file in this same browser. " +
+          "Switching browsers/computers, or clearing site data, won't carry it over — use <b>Export/Import backup</b> for that.";
+      }
+      setSaveIndicator("saved (this browser) ✓", null);
+    } else if(storageBackend === "none"){
+      if(banner){
+        banner.style.display = "block";
+        banner.innerHTML = "⚠ No storage is available at all in this view (Claude's autosave and this browser's local storage are both blocked). " +
+          "Use <b>Export backup</b> below before closing this, and <b>Import backup</b> next time — that's the only way your progress will carry over right now.";
+      }
+      setSaveIndicator("autosave unavailable", "save-error");
+    } else if(!loaded.data){
+      scheduleSave();
+    }
+  }
+ 
+  init();
+})();
+</script>
+</body>
+</html>

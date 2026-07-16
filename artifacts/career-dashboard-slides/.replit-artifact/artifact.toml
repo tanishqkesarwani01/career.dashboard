@@ -1,0 +1,27 @@
+kind = "slides"
+previewPath = "/career-dashboard-slides/"
+title = "Career Dashboard — College Presentation"
+version = "1.0.0"
+id = "artifacts/career-dashboard-slides"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/career-dashboard-slides/" ]
+localPort = 24852
+
+[services.development]
+run = "pnpm --filter @workspace/career-dashboard-slides run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/career-dashboard-slides", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/career-dashboard-slides/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24852"
+BASE_PATH = "/career-dashboard-slides/"

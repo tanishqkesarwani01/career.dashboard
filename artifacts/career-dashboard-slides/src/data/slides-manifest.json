@@ -1,0 +1,82 @@
+[
+  {
+    "id": "slide-01-title",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01Title.tsx",
+    "title": "career.dashboard",
+    "description": "Project title slide with dashboard screenshot, 3 stat cards, and sidebar navigation mockup.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-02-problem",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02Problem.tsx",
+    "title": "The Problem",
+    "description": "Four numbered pain points: fragmented learning, no readiness view, lost progress, broken momentum.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-03-solution",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03Solution.tsx",
+    "title": "The Solution",
+    "description": "Four endpoint-style answer cards: Unified, Offline, Smart (spaced repetition), Private.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-04-navigation",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04Navigation.tsx",
+    "title": "Navigation Architecture",
+    "description": "Code block file tree showing 29 pages across 5 navigation groups with stat cards.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-05-learn",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05Learn.tsx",
+    "title": "DSA & Web Modules",
+    "description": "Four items covering 28 DSA topics, spaced repetition engine, 10 module trackers, and daily focus queue.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-06-track",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06Track.tsx",
+    "title": "Logs, Problems & Calendar",
+    "description": "Four items: daily DSA log, problems tracker, web dev log, streak engine and calendar heatmap.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-07-career",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07Career.tsx",
+    "title": "Career & Placement Toolkit",
+    "description": "2x2 grid covering Projects dashboard, Internship pipeline, Core CS subjects, and Placement checklists.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-08-analytics",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08Analytics.tsx",
+    "title": "Analytics & Achievements",
+    "description": "Four items: placement readiness score formula, weekly review, SVG charts, and 11 achievement badges.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-09-techstack",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09TechStack.tsx",
+    "title": "Technical Stack",
+    "description": "Five GET-style endpoint rows: React+Vite, Context+Reducer, localStorage, SVG charts, Tailwind CSS v4.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "slide-10-whatsnext",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10WhatsNext.tsx",
+    "title": "What's Next",
+    "description": "Centered full-bleed closing slide with radial gradient and four roadmap cards: Cloud Sync, AI Coach, Peer Benchmarks, Mobile App.",
+    "speakerNotes": ""
+  }
+]

@@ -7,7 +7,7 @@ import {
   Code2, Braces, FileJson, PaintBucket, FileCode2, Blocks, Server, ServerCog, Database, GitBranch,
   Target, PenTool, ClipboardList, BookOpen, CalendarDays,
   Briefcase, GraduationCap, Award, Cpu, MessagesSquare, Users, FileText, Globe, Github, Rocket,
-  LineChart, Trophy, FilePlus2, LogOut
+  LineChart, Trophy, FilePlus2, LogOut, UserCircle, Info, Sparkles, HelpCircle, ScrollText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -66,6 +66,16 @@ const NAV_GROUPS = [
       { id: 'weeklyreview', label: 'Weekly Review', path: '/weeklyreview', icon: FilePlus2 },
       { id: 'analytics', label: 'Analytics', path: '/analytics', icon: LineChart },
       { id: 'achievements', label: 'Achievements', path: '/achievements', icon: Trophy },
+    ]
+  },
+  {
+    label: 'MORE',
+    items: [
+      { id: 'profile', label: 'My Profile', path: '/profile', icon: UserCircle },
+      { id: 'about', label: 'About', path: '/about', icon: Info },
+      { id: 'coming-soon', label: "What's Coming", path: '/coming-soon', icon: Sparkles },
+      { id: 'help', label: 'Help Center', path: '/help', icon: HelpCircle },
+      { id: 'changelog', label: "What's New", path: '/changelog', icon: ScrollText },
     ]
   }
 ];

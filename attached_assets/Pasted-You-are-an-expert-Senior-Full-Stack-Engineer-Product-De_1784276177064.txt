@@ -1,0 +1,510 @@
+You are an expert Senior Full Stack Engineer, Product Designer, UI/UX Designer and SaaS Product Architect.
+
+I already have a fully working Career Dashboard with:
+
+Login system
+User-specific local browser storage
+Dashboard
+DSA Tracker
+Web Development Tracker
+Analytics
+Daily Log
+Calendar
+Notes
+Achievements
+Internship Tracker
+Progress Tracking
+
+⚠️ IMPORTANT
+
+DO NOT redesign the application.
+
+DO NOT remove existing functionality.
+
+DO NOT change the theme.
+
+Preserve the current modern UI.
+
+Instead, polish, improve and professionalize the product so it feels like a production-ready SaaS application suitable for a public LinkedIn launch.
+
+1. Landing Page Improvements
+
+Design a premium landing page.
+
+Hero Section
+
+Headline
+
+Your Personal Career Management Dashboard
+
+Subtitle
+
+Track your learning, organize your goals, monitor your progress, and stay consistent throughout your career journey.
+
+CTA Buttons
+
+Get Started
+
+Learn More
+
+Below hero add feature cards.
+
+Use modern gradients.
+
+Smooth animations.
+
+Glassmorphism where appropriate.
+
+Hover effects.
+
+2. Add Professional Icons Everywhere ⭐
+
+Improve the entire application by adding meaningful icons.
+
+Do NOT overuse them.
+
+Use a clean icon library such as Lucide React.
+
+Examples
+
+Dashboard → LayoutDashboard
+
+Analytics → BarChart3
+
+Progress → TrendingUp
+
+Study Hours → Clock
+
+Achievements → Trophy
+
+Calendar → CalendarDays
+
+Notes → NotebookPen
+
+Internship → Briefcase
+
+Projects → FolderGit2
+
+GitHub → Github
+
+Profile → UserCircle
+
+Settings → Settings
+
+Feedback → MessageSquare
+
+AI Coach → Sparkles
+
+Revision → RotateCcw
+
+Completed → CheckCircle2
+
+Pending → CircleDashed
+
+Tasks → ClipboardCheck
+
+Statistics → PieChart
+
+Growth → LineChart
+
+Learning → GraduationCap
+
+Code → Code2
+
+DSA → Binary / BrainCircuit / Workflow
+
+Web Development → Globe / MonitorCode
+
+HTML → FileCode
+
+CSS → Palette
+
+JavaScript → Braces
+
+React → Atom
+
+Node → Server
+
+Express → Network
+
+MongoDB → Database
+
+Every statistics card should include a relevant icon.
+
+Every dashboard widget should include a modern icon.
+
+Every sidebar item should include an icon.
+
+Every page heading should include an icon.
+
+Maintain consistency in icon size, spacing and colors.
+
+Icons should enhance UX and make the application feel premium.
+
+3. About Career Dashboard Page
+
+Create a professional About page.
+
+Sections
+
+What is Career Dashboard?
+
+Who is it for?
+
+Why it was built?
+
+Mission
+
+Vision
+
+Future Goals
+
+Include illustrations and icons.
+
+4. Feedback System
+
+Floating Feedback Button.
+
+Modal contains
+
+Name
+
+Email (optional)
+
+Category
+
+Bug
+
+Suggestion
+
+Feature Request
+
+Feedback Text
+
+Currently store locally.
+
+Backend-ready architecture.
+
+5. Coming Soon Page
+
+Professional roadmap.
+
+Cards
+
+🤖 AI Study Coach
+
+☁ Cloud Sync
+
+📱 Mobile App
+
+🔗 GitHub Integration
+
+🎨 Custom Learning Modules
+
+🧠 Smart Revision Engine
+
+📊 Weekly Reports
+
+🎯 Placement Readiness AI
+
+Each card
+
+Icon
+
+Short description
+
+Progress badge
+
+6. Dashboard Polish
+
+Improve empty states.
+
+Improve loading animations.
+
+Improve hover animations.
+
+Improve transitions.
+
+Improve shadows.
+
+Improve spacing.
+
+Improve typography hierarchy.
+
+Improve responsiveness.
+
+7. User Profile
+
+Professional profile page.
+
+Include
+
+Username
+
+Joined Date
+
+Study Streak
+
+Overall Progress
+
+Modules Completed
+
+Achievements
+
+Future profile picture placeholder.
+
+8. First Time Experience
+
+New users should see
+
+Welcome Modal.
+
+Explain
+
+Dashboard
+
+Tracking
+
+Analytics
+
+Achievements
+
+Calendar
+
+Dismiss once.
+
+9. Notifications
+
+Replace browser alerts.
+
+Use beautiful Toast Notifications.
+
+Examples
+
+Saved Successfully
+
+Task Added
+
+Achievement Unlocked
+
+Progress Updated
+
+Welcome Back
+
+10. Footer
+
+Professional footer.
+
+Include
+
+Career Dashboard
+
+Made with ❤️ by Tanishq Kesarwani
+
+Version 1.1 Beta
+
+GitHub
+
+LinkedIn
+
+Copyright
+
+11. Help Center
+
+Create Help page.
+
+How to use dashboard.
+
+FAQ.
+
+Troubleshooting.
+
+Contact.
+
+12. Legal Pages
+
+Privacy Policy
+
+Terms of Service
+
+Disclaimer
+
+13. Performance
+
+Optimize rendering.
+
+Remove unnecessary re-renders.
+
+Improve loading speed.
+
+Lazy load where appropriate.
+
+Keep code modular.
+
+14. Accessibility
+
+Keyboard navigation.
+
+Proper ARIA labels.
+
+Accessible buttons.
+
+Color contrast improvements.
+
+15. Mobile Responsiveness
+
+Ensure
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+All pages look polished.
+
+No overflow.
+
+No broken layouts.
+
+16. Better Empty States
+
+Every empty page should contain
+
+Illustration
+
+Helpful text
+
+Call-to-action button
+
+Instead of blank sections.
+
+17. Changelog Page
+
+Create Release Notes page.
+
+Version 1.0
+
+Initial Launch
+
+Version 1.1
+
+UI Improvements
+
+Landing Page
+
+Feedback System
+
+Help Center
+
+Performance
+
+Icons
+
+Footer
+
+Better UX
+
+18. Branding
+
+Create a reusable logo component.
+
+Improve favicon.
+
+Use consistent spacing.
+
+Consistent border radius.
+
+Professional typography.
+
+Consistent shadows.
+
+Modern gradients.
+
+19. Final QA Review
+
+Review the entire project as:
+
+• Senior Frontend Engineer
+
+• Product Designer
+
+• UX Researcher
+
+• QA Tester
+
+• First Time User
+
+Fix
+
+UI inconsistencies
+
+Broken layouts
+
+Accessibility issues
+
+Alignment issues
+
+Responsiveness issues
+
+Animation issues
+
+Performance issues
+
+Grammar mistakes
+
+Spelling mistakes
+
+Navigation issues
+
+Dead buttons
+
+Unused components
+
+Console warnings
+
+20. Code Quality
+
+Refactor where necessary.
+
+Follow best practices.
+
+Reusable components.
+
+Maintainable folder structure.
+
+Clean code.
+
+Scalable architecture.
+
+Readable naming conventions.
+
+No duplicate code.
+
+21. Preserve Existing Functionality
+
+DO NOT break existing features.
+
+Keep
+
+Login
+
+Dashboard
+
+Analytics
+
+Progress Tracking
+
+Calendar
+
+Achievements
+
+Notes
+
+Daily Log
+
+Internship Tracker
+
+Everything should continue working exactly as before.

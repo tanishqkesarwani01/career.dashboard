@@ -3,8 +3,11 @@ import { Route, Switch, Router as WouterRouter, useLocation, Redirect } from 'wo
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { dark } from '@clerk/themes';
+import { Toaster } from 'sonner';
 import { DashboardProvider } from './context/DashboardContext';
 import { Sidebar } from './components/Sidebar';
+import { FeedbackButton } from './components/FeedbackButton';
+import { WelcomeModal } from './components/WelcomeModal';
 import DsaPage from './pages/DsaPage';
 import ModulePage from './pages/ModulePage';
 import ChecklistPage from './pages/ChecklistPage';
@@ -18,8 +21,17 @@ import CalendarPage from './pages/CalendarPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import AchievementsPage from './pages/AchievementsPage';
 import WeeklyReviewPage from './pages/WeeklyReviewPage';
+import ProfilePage from './pages/ProfilePage';
+import LandingPage from './pages/LandingPage';
+import AboutPage from './pages/AboutPage';
+import ComingSoonPage from './pages/ComingSoonPage';
+import HelpPage from './pages/HelpPage';
+import PrivacyPage from './pages/PrivacyPage';
+import TermsPage from './pages/TermsPage';
+import DisclaimerPage from './pages/DisclaimerPage';
+import ChangelogPage from './pages/ChangelogPage';
 
-// ── Clerk wiring (copy verbatim per skill instructions) ──────────────────────
+// ── Clerk wiring ──────────────────────────────────────────────────────────────
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
@@ -86,7 +98,7 @@ const clerkAppearance = {
   },
 };
 
-// ── Auth pages ───────────────────────────────────────────────────────────────
+// ── Auth pages ────────────────────────────────────────────────────────────────
 function SignInPage() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-4" style={{ background: '#1a1b26' }}>
@@ -113,86 +125,12 @@ function SignUpPage() {
   );
 }
 
-// ── Landing page (shown to signed-out users at "/") ──────────────────────────
-function LandingPage() {
-  const [, setLocation] = useLocation();
-  return (
-    <div
-      className="min-h-[100dvh] flex flex-col items-center justify-center px-6 text-center relative overflow-hidden"
-      style={{ background: '#1a1b26' }}
-    >
-      {/* Background radial gradient */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 70% 50% at 50% 40%, rgba(245,158,11,0.07) 0%, transparent 70%)' }}
-      />
-
-      {/* Logo mark */}
-      <div className="relative mb-8">
-        <div className="w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl" style={{ background: '#252637', border: '1px solid #3a3b52' }}>
-          <div className="grid grid-cols-2 gap-1.5 p-2">
-            <div className="w-6 h-6 rounded-md" style={{ background: '#f59e0b' }} />
-            <div className="w-6 h-6 rounded-md" style={{ background: '#f59e0b', opacity: 0.4 }} />
-            <div className="w-6 h-6 rounded-md" style={{ background: '#f59e0b', opacity: 0.6 }} />
-            <div className="w-6 h-6 rounded-md" style={{ background: '#f59e0b', opacity: 0.85 }} />
-          </div>
-        </div>
-      </div>
-
-      {/* Headline */}
-      <h1 className="text-5xl md:text-6xl font-bold tracking-tight mb-3" style={{ color: '#ffffff', fontFamily: "'DM Mono', monospace" }}>
-        career.dashboard
-      </h1>
-      <p className="text-lg md:text-xl mb-2 max-w-xl" style={{ color: '#9aa5ce' }}>
-        Plan, track, and complete your journey from learning to placement — all in one place.
-      </p>
-      <p className="text-sm mb-10" style={{ color: '#565f89' }}>
-        Your personal CS placement tracker. Sign in to see your own progress.
-      </p>
-
-      {/* Feature pills */}
-      <div className="flex flex-wrap justify-center gap-2 mb-10">
-        {['28 DSA Topics', '10 Web Modules', 'Internship Pipeline', 'Placement Readiness'].map((f) => (
-          <span
-            key={f}
-            className="px-3 py-1 rounded-full text-xs font-medium"
-            style={{ background: 'rgba(245,158,11,0.1)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.2)' }}
-          >
-            {f}
-          </span>
-        ))}
-      </div>
-
-      {/* CTA buttons */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <button
-          onClick={() => setLocation('/sign-in')}
-          className="px-8 py-3 rounded-lg font-semibold text-base transition-all hover:opacity-90 hover:shadow-lg"
-          style={{ background: '#f59e0b', color: '#1a1b26' }}
-        >
-          Sign in
-        </button>
-        <button
-          onClick={() => setLocation('/sign-up')}
-          className="px-8 py-3 rounded-lg font-semibold text-base transition-all hover:opacity-90"
-          style={{ background: '#252637', color: '#e2e8f0', border: '1px solid #3a3b52' }}
-        >
-          Create account
-        </button>
-      </div>
-
-      <p className="mt-8 text-xs" style={{ color: '#565f89' }}>
-        No backend · No cloud · Your data stays in your browser
-      </p>
-    </div>
-  );
-}
-
-// ── The inner router (only mounted when signed in) ───────────────────────────
+// ── The inner router (only mounted when signed in) ────────────────────────────
 function InnerRouter() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/profile" component={ProfilePage} />
       <Route path="/dsa" component={DsaPage} />
       <Route path="/problems" component={ProblemsPage} />
       <Route path="/log/dsa"><LogPage type="dsa" /></Route>
@@ -288,19 +226,21 @@ function InnerRouter() {
   );
 }
 
-// ── Authenticated shell — mounts only when user is signed in ─────────────────
+// ── Authenticated shell ───────────────────────────────────────────────────────
 function AuthenticatedApp() {
   const { user } = useUser();
   if (!user) return null;
 
   return (
     <DashboardProvider userId={user.id}>
+      <WelcomeModal userId={user.id} />
       <div className="min-h-[100dvh] flex flex-col md:flex-row bg-background text-foreground">
         <Sidebar />
         <main className="flex-1 md:ml-[220px] mt-14 md:mt-0 pt-0 relative overflow-x-hidden">
           <InnerRouter />
         </main>
       </div>
+      <FeedbackButton />
     </DashboardProvider>
   );
 }
@@ -319,7 +259,7 @@ function HomeRoute() {
   );
 }
 
-// ── Protected route: redirect to "/" (landing) if signed out ─────────────────
+// ── Protected route ───────────────────────────────────────────────────────────
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -352,18 +292,36 @@ function ClerkProviderWithRoutes() {
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
       <Switch>
-        {/* Auth routes — must use /*? wildcard verbatim */}
+        {/* Auth routes */}
         <Route path="/sign-in/*?" component={SignInPage} />
         <Route path="/sign-up/*?" component={SignUpPage} />
-        {/* Home — public landing or authenticated dashboard */}
+        {/* Home */}
         <Route path="/" component={HomeRoute} />
-        {/* All inner routes — protected */}
+        {/* Public informational pages — no auth required */}
+        <Route path="/about" component={AboutPage} />
+        <Route path="/coming-soon" component={ComingSoonPage} />
+        <Route path="/help" component={HelpPage} />
+        <Route path="/privacy" component={PrivacyPage} />
+        <Route path="/terms" component={TermsPage} />
+        <Route path="/disclaimer" component={DisclaimerPage} />
+        <Route path="/changelog" component={ChangelogPage} />
+        {/* All other routes — protected */}
         <Route>
           <ProtectedRoute>
             <InnerRouter />
           </ProtectedRoute>
         </Route>
       </Switch>
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: '#1e1f2e',
+            border: '1px solid #3a3b52',
+            color: '#e2e8f0',
+          },
+        }}
+      />
     </ClerkProvider>
   );
 }

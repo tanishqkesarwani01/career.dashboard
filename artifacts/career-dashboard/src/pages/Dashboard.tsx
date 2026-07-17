@@ -9,7 +9,7 @@ import {
   computeModuleStats
 } from '../lib/computed';
 import { Link, useLocation } from 'wouter';
-import { CheckCircle2, ChevronRight, Download, Upload, Info } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Download, Upload, Info, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Input } from '@/components/ui/input';
@@ -257,11 +257,11 @@ export default function Dashboard() {
 
         <div className="bg-card border rounded-xl p-6 flex flex-col justify-center">
           <h3 className="font-bold text-lg mb-4">Data & Backup</h3>
-          <p className="text-sm text-muted-foreground mb-6">
-            All your data is stored locally in your browser. Export it regularly to avoid losing progress.
+          <p className="text-sm text-muted-foreground mb-4">
+            All your data is stored locally in your browser, tied to your account. Export it regularly to avoid losing progress.
             {state.profile?.lastBackupAt && <span className="block mt-2">Last backup: {new Date(state.profile.lastBackupAt).toLocaleDateString()}</span>}
           </p>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-3 mb-6">
             <Button onClick={handleExport}><Download className="w-4 h-4 mr-2" /> Export JSON</Button>
             <div className="relative">
               <Button variant="secondary"><Upload className="w-4 h-4 mr-2" /> Import JSON</Button>
@@ -272,6 +272,26 @@ export default function Dashboard() {
                 onChange={handleImport} 
               />
             </div>
+          </div>
+          <div className="border-t pt-5 mt-1">
+            <div className="flex items-start gap-3 mb-3">
+              <Trash2 className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-destructive">Reset All Data</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Permanently erases all your progress and resets the dashboard to its default state. This cannot be undone.</p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              className="border-destructive text-destructive hover:bg-destructive hover:text-white transition-colors"
+              onClick={() => {
+                if (window.confirm('⚠️ Reset ALL data?\n\nThis will permanently erase all your DSA progress, logs, projects, and settings. This action cannot be undone.\n\nType OK to confirm.')) {
+                  dispatch({ type: 'RESET_STATE' });
+                }
+              }}
+            >
+              <Trash2 className="w-4 h-4 mr-2" /> Reset All Data
+            </Button>
           </div>
         </div>
       </div>

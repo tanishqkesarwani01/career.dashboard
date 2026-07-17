@@ -7,10 +7,11 @@ import {
   Code2, Braces, FileJson, PaintBucket, FileCode2, Blocks, Server, ServerCog, Database, GitBranch,
   Target, PenTool, ClipboardList, BookOpen, CalendarDays,
   Briefcase, GraduationCap, Award, Cpu, MessagesSquare, Users, FileText, Globe, Github, Rocket,
-  LineChart, Trophy, FilePlus2
+  LineChart, Trophy, FilePlus2, LogOut
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useClerk, useUser } from '@clerk/react';
 
 const NAV_GROUPS = [
   {
@@ -73,6 +74,8 @@ export function Sidebar() {
   const [location] = useLocation();
   const { state, dispatch, saveStatus } = useDashboard();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { signOut } = useClerk();
+  const { user } = useUser();
 
   const theme = state.settings?.theme || 'dark';
 
@@ -81,6 +84,10 @@ export function Sidebar() {
   };
 
   const closeMobile = () => setMobileOpen(false);
+
+  const handleSignOut = () => {
+    signOut({ redirectUrl: import.meta.env.BASE_URL || '/' });
+  };
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
@@ -125,20 +132,49 @@ export function Sidebar() {
         </div>
       </ScrollArea>
 
-      <div className="p-4 border-t border-sidebar-border shrink-0 flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={toggleTheme}>
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </Button>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
-          {saveStatus === 'saving' && (
-            <><CircleDashed className="w-3 h-3 animate-spin" /> saving...</>
-          )}
-          {saveStatus === 'saved' && (
-            <><CheckCircle2 className="w-3 h-3 text-green-500" /> saved</>
-          )}
-          {saveStatus === 'idle' && (
-            <><CheckCircle2 className="w-3 h-3 opacity-50" /> saved</>
-          )}
+      {/* User + controls footer */}
+      <div className="border-t border-sidebar-border shrink-0">
+        {/* User row */}
+        {user && (
+          <div className="flex items-center gap-2 px-4 py-3 border-b border-sidebar-border">
+            {user.imageUrl ? (
+              <img src={user.imageUrl} alt="avatar" className="w-7 h-7 rounded-full object-cover" />
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-sidebar-primary/20 flex items-center justify-center text-xs font-bold text-sidebar-primary">
+                {(user.firstName?.[0] || user.emailAddresses?.[0]?.emailAddress?.[0] || '?').toUpperCase()}
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium truncate">{user.firstName || user.emailAddresses?.[0]?.emailAddress}</p>
+              <p className="text-[10px] text-muted-foreground truncate">{user.emailAddresses?.[0]?.emailAddress}</p>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0 text-muted-foreground hover:text-foreground"
+              title="Sign out"
+              onClick={handleSignOut}
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        )}
+        {/* Theme + save status row */}
+        <div className="p-4 flex items-center justify-between">
+          <Button variant="ghost" size="icon" onClick={toggleTheme}>
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </Button>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+            {saveStatus === 'saving' && (
+              <><CircleDashed className="w-3 h-3 animate-spin" /> saving...</>
+            )}
+            {saveStatus === 'saved' && (
+              <><CheckCircle2 className="w-3 h-3 text-green-500" /> saved</>
+            )}
+            {saveStatus === 'idle' && (
+              <><CheckCircle2 className="w-3 h-3 opacity-50" /> saved</>
+            )}
+          </div>
         </div>
       </div>
     </div>
